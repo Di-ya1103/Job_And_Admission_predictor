@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}AJPS — Admission & Job Prediction System{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <style>
+    /* ── Design Tokens ───────────────────────────────────────── */
+    :root {
+      --indigo:      #6366f1;
+      --indigo-dim:  #4338ca;
+      --cyan:        #22d3ee;
+      --emerald:     #10b981;
+      --amber:       #f59e0b;
+      --rose:        #f43f5e;
+      --surface-0:   #0d0f1a;
+      --surface-1:   #131625;
+      --surface-2:   #1c1f35;
+      --surface-3:   #252944;
+      --border:      rgba(99,102,241,0.18);
+      --text-main:   #e2e4f0;
+      --text-muted:  #7b7fa8;
+      --radius:      14px;
+      --font-main:   'Space Grotesk', sans-serif;
+      --font-mono:   'JetBrains Mono', monospace;
+      --glow:        0 0 28px rgba(99,102,241,0.25);
+      --card-shadow: 0 4px 24px rgba(0,0,0,0.45);
+    }
+
+
+    /* ── Light Mode ─────────────────────────────────────────── */
+    body.light-mode {
+      --surface-0:  #f0f0f5;
+      --surface-1:  #ffffff;
+      --surface-2:  #f4f4f9;
+      --surface-3:  #e8e8f0;
+      --border:     rgba(99,102,241,0.15);
+      --text-main:  #1a1b2e;
+      --text-muted: #5a5d7a;
+    }
+    body.light-mode::before { display: none; }
+    body.light-mode .card {
+      background: #ffffff !important;
+      border-color: rgba(0,0,0,0.08) !important;
+    }
+    body.light-mode .sidebar {
+      background: #ffffff !important;
+      border-right-color: rgba(0,0,0,0.08) !important;
+    }
+    body.light-mode .topbar {
+      background: #ffffff !important;
+      border-bottom-color: rgba(0,0,0,0.08) !important;
+    }
+    body.light-mode .nav-link { color: #3a3d5c !important; }
+    body.light-mode .nav-link:hover,
+    body.light-mode .nav-link.active {
+      background: rgba(99,102,241,0.1) !important;
+      color: #4f46e5 !important;
+    }
+    body.light-mode .nav-section-label { color: #9a9dba !important; }
+    body.light-mode .form-control,
+    body.light-mode .form-select {
+      background: #ffffff !important;
+      border-color: rgba(0,0,0,0.15) !important;
+      color: #1a1b2e !important;
+    }
+    body.light-mode .form-control::placeholder { color: #9a9dba !important; }
+    body.light-mode .sidebar-brand .brand-name { color: #1a1b2e !important; }
+    body.light-mode .sidebar-brand .brand-sub  { color: #5a5d7a !important; }
+    body.light-mode .badge { opacity: 0.9; }
+
+    /* ── Base ───────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-main);
+      background: var(--surface-0);
+      color: var(--text-main);
+      font-size: 15px;
+    }
+
+    /* subtle grid background */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    body > * { position: relative; z-index: 1; }
+
+    /* ── Sidebar ────────────────────────────────────────────── */
+    .sidebar {
+      width: 240px;
+      min-height: 100vh;
+      background: var(--surface-1);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-brand {
+      padding: 1.5rem 1.25rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-logo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--indigo);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .brand-logo .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      box-shadow: var(--glow);
+    }
+
+    .brand-subtitle {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+      margin-top: 0.15rem;
+    }
+
+    .nav-section-label {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: 1rem 1.25rem 0.35rem;
+    }
+
+    .sidebar-nav .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.6rem 1.25rem;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      border-radius: 0;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .sidebar-nav .nav-link:hover,
+    .sidebar-nav .nav-link.active {
+      color: var(--text-main);
+      background: var(--surface-2);
+    }
+
+    .sidebar-nav .nav-link.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 8px; bottom: 8px;
+      width: 3px;
+      background: var(--indigo);
+      border-radius: 0 3px 3px 0;
+    }
+
+    .sidebar-nav .nav-link i { font-size: 1rem; width: 20px; text-align: center; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--surface-2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      transition: border-color 0.2s;
+    }
+
+    .user-pill:hover { border-color: var(--indigo); }
+
+    .user-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-info .user-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .user-info .user-role {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Main content area ──────────────────────────────────── */
+    .main-wrapper {
+      margin-left: 240px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 60px;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 1.75rem;
+      gap: 1rem;
+      position: sticky;
+      top: 0; z-index: 50;
+    }
+
+    .topbar-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      flex: 1;
+    }
+
+    .page-content {
+      padding: 2rem 1.75rem;
+      flex: 1;
+    }
+
+    /* ── Cards ──────────────────────────────────────────────── */
+    .card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--card-shadow);
+    }
+
+    .card-header {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border-radius: var(--radius) var(--radius) 0 0 !important;
+    }
+
+    /* ── KPI Stat cards ─────────────────────────────────────── */
+    .stat-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover {
+      border-color: var(--indigo);
+      box-shadow: var(--glow);
+    }
+
+    .stat-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.indigo { background: rgba(99,102,241,0.15); color: var(--indigo); }
+    .stat-icon.cyan   { background: rgba(34,211,238,0.12); color: var(--cyan); }
+    .stat-icon.emerald{ background: rgba(16,185,129,0.12); color: var(--emerald); }
+    .stat-icon.amber  { background: rgba(245,158,11,0.12); color: var(--amber); }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--text-main);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* ── Buttons ────────────────────────────────────────────── */
+    .btn-primary {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover { background: var(--indigo-dim); border-color: var(--indigo-dim); }
+
+    .btn-outline-primary {
+      color: var(--indigo);
+      border-color: var(--indigo);
+    }
+
+    /* ── Forms ──────────────────────────────────────────────── */
+    .form-control, .form-select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 10px;
+    }
+
+    .form-control:focus, .form-select:focus {
+      background: var(--surface-2);
+      border-color: var(--indigo);
+      color: var(--text-main);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.2);
+    }
+
+    .form-label { font-size: 0.85rem; font-weight: 500; color: var(--text-muted); }
+
+    /* ── Badges ─────────────────────────────────────────────── */
+    .badge-high    { background: rgba(16,185,129,0.15); color: var(--emerald); border: 1px solid rgba(16,185,129,0.3); }
+    .badge-medium  { background: rgba(245,158,11,0.15); color: var(--amber);   border: 1px solid rgba(245,158,11,0.3); }
+    .badge-low     { background: rgba(244,63,94,0.15);  color: var(--rose);    border: 1px solid rgba(244,63,94,0.3); }
+
+    /* ── Progress ring ──────────────────────────────────────── */
+    .progress-ring { transform: rotate(-90deg); }
+    .progress-ring-track { stroke: var(--surface-3); }
+    .progress-ring-fill  { stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+
+    /* ── Alert toast ────────────────────────────────────────── */
+    .toast-container { z-index: 9999; }
+
+    /* ── Responsive ─────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.show { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
+    }
+  </style>
+
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+{% if user.is_authenticated %}
+<!-- ══ SIDEBAR ══════════════════════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <a href="{% url 'dashboard' %}" class="brand-logo">
+      <span class="logo-icon"><i class="bi bi-mortarboard-fill"></i></span>
+      <div>
+        <div>Career Compass</div>
+        <div class="brand-subtitle">Prediction System</div>
+      </div>
+    </a>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a href="{% url 'dashboard' %}"   class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2-fill"></i> Dashboard
+    </a>
+    <a href="{% url 'reports' %}"     class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+      <i class="bi bi-bar-chart-fill"></i> Reports
+    </a>
+
+    <a href="{% url 'explore' %}" class="nav-link {% if request.resolver_match.url_name == 'explore' %}active{% endif %}"
+       style="{% if request.resolver_match.url_name == 'explore' %}{% else %}background:linear-gradient(90deg,rgba(99,102,241,0.08),transparent);border-left:2px solid rgba(99,102,241,0.3);{% endif %}">
+      <i class="bi bi-compass"></i> <span style="background:linear-gradient(90deg,#6366f1,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:700;">Explore Paths</span>
+    </a>
+
+    <div class="nav-section-label">Tools</div>
+    <a href="{% url 'predict' %}"      class="nav-link {% if 'predict' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-mortarboard"></i> Admission Predict
+    </a>
+    <a href="{% url 'jobs' %}"         class="nav-link {% if 'job' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-briefcase-fill"></i> Job Forecast
+    </a>
+
+    <a href="{% url 'news' %}" class="nav-link {% if request.resolver_match.url_name == 'news' %}active{% endif %}">
+      <i class="bi bi-newspaper"></i> Live News
+    </a>
+
+    <div class="nav-section-label">History</div>
+    <a href="{% url 'prediction_history' %}" class="nav-link {% if request.resolver_match.url_name == 'prediction_history' %}active{% endif %}">
+      <i class="bi bi-clock-history"></i> Predictions
+    </a>
+    <a href="{% url 'job_history' %}"        class="nav-link {% if request.resolver_match.url_name == 'job_history' %}active{% endif %}">
+      <i class="bi bi-archive-fill"></i> Job Queries
+    </a>
+
+    <a href="{% url 'chatbot' %}" class="nav-link {% if request.resolver_match.url_name == 'chatbot' %}active{% endif %}">
+      <i class="bi bi-robot"></i> AI Chatbot
+    </a>
+
+    <div class="nav-section-label">Account</div>
+    <a href="{% url 'profile' %}"  class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+      <i class="bi bi-person-fill"></i> Profile
+    </a>
+    {% if user.is_staff %}
+    <a href="/admin/"              class="nav-link" target="_blank">
+      <i class="bi bi-shield-fill"></i> Admin Panel
+    </a>
+    {% endif %}
+    <a href="{% url 'logout' %}"   class="nav-link text-danger">
+      <i class="bi bi-box-arrow-left"></i> Logout
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{% url 'profile' %}" class="user-pill text-decoration-none">
+      <div class="user-avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</div>
+      <div class="user-info">
+        <div class="user-name">{{ user.full_name|truncatechars:20 }}</div>
+        <div class="user-role">{{ user.get_role_display }}</div>
+      </div>
+    </a>
+  </div>
+</aside>
+
+<!-- ══ MAIN WRAPPER ═════════════════════════════════════════════════════════ -->
+<div class="main-wrapper">
+  <!-- Topbar -->
+  <header class="topbar">
+    <button class="btn btn-sm d-md-none" onclick="document.getElementById('sidebar').classList.toggle('show')">
+      <i class="bi bi-list fs-5"></i>
+    </button>
+    <span class="topbar-title">{% block page_title %}Dashboard{% endblock %}</span>
+    <div class="d-flex gap-2 align-items-center">
+      <a href="{% url 'predict' %}" class="btn btn-primary btn-sm">
+        <i class="bi bi-mortarboard me-1"></i>Predict Admission
+      </a>
+      <a href="{% url 'jobs' %}" class="btn btn-sm" style="background:rgba(34,211,238,0.15);color:#22d3ee;border:1px solid rgba(34,211,238,0.3);">
+        <i class="bi bi-briefcase me-1"></i>Job Forecast
+      </a>
+      <!-- Theme toggle -->
+      <button onclick="toggleTheme()" id="themeToggle"
+        title="Toggle light / dark mode"
+        style="width:34px;height:34px;border-radius:50%;
+               background:transparent;border:1px solid var(--border);
+               color:var(--text-muted);cursor:pointer;font-size:1rem;
+               display:flex;align-items:center;justify-content:center;
+               transition:border-color 0.2s,color 0.2s;flex-shrink:0;"
+        onmouseover="this.style.borderColor='#6366f1';this.style.color='#6366f1'"
+        onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">
+        ☀️
+      </button>
+    </div>
+  </header>
+
+  <!-- Django messages as toasts -->
+  {% if messages %}
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:9999">
+    {% for message in messages %}
+    <div class="toast show align-items-center text-bg-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}secondary{% endif %} border-0 mb-2" role="alert">
+      <div class="d-flex">
+        <div class="toast-body small">{{ message }}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Page content -->
+  <main class="page-content">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+{% else %}
+<!-- Unauthenticated pages (login, register) render their own full HTML -->
+{% block unauth_content %}{% endblock %}
+{% endif %}
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+  // Auto-dismiss toasts
+  document.querySelectorAll('.toast').forEach(t => {
+    setTimeout(() => { t.classList.remove('show'); }, 4500);
+  });
+</script>
+
+{% block extra_js %}{% endblock %}
+
+  <script>
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light-mode');
+      document.getElementById('themeToggle').textContent = isLight ? '🌙' : '☀️';
+      localStorage.setItem('ajps-theme', isLight ? 'light' : 'dark');
+    }
+    // Apply saved preference immediately on load
+    (function() {
+      if (localStorage.getItem('ajps-theme') === 'light') {
+        document.body.classList.add('light-mode');
+        var btn = document.getElementById('themeToggle');
+        if (btn) btn.textContent = '🌙';
+      }
+    })();
+  </script>
+
+</body>
+</html>

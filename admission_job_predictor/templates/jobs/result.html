@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+{% block title %}Job Forecast — AJPS{% endblock %}
+{% block page_title %}Job Market Result{% endblock %}
+
+{% block extra_css %}
+<style>
+.role-pill {
+  display:inline-block;
+  padding:0.3em 0.8em;
+  border-radius:99px;
+  font-size:0.76rem;
+  font-weight:600;
+  background:rgba(99,102,241,0.12);
+  border:1px solid rgba(99,102,241,0.25);
+  color:#818cf8;
+  margin:0.2rem;
+}
+.skill-pill {
+  display:inline-block;
+  padding:0.28em 0.75em;
+  border-radius:99px;
+  font-size:0.74rem;
+  font-weight:500;
+  background:rgba(34,211,238,0.1);
+  border:1px solid rgba(34,211,238,0.2);
+  color:#22d3ee;
+  margin:0.2rem;
+}
+.co-pill {
+  display:inline-block;
+  padding:0.28em 0.75em;
+  border-radius:99px;
+  font-size:0.74rem;
+  background:rgba(16,185,129,0.1);
+  border:1px solid rgba(16,185,129,0.2);
+  color:#10b981;
+  margin:0.15rem;
+}
+.tab-btn {
+  padding:0.45rem 1.1rem;
+  border-radius:99px;
+  border:1px solid var(--border);
+  background:transparent;
+  color:var(--text-muted);
+  font-size:0.82rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:all 0.15s;
+  font-family:'Space Grotesk',sans-serif;
+}
+.tab-btn.active {
+  background:rgba(99,102,241,0.15);
+  border-color:#6366f1;
+  color:#818cf8;
+}
+.company-card {
+  background:var(--surface-1);
+  border:1px solid rgba(99,102,241,0.2);
+  border-radius:14px;
+  padding:1rem 1.1rem;
+  height:100%;
+  transition:border-color 0.2s,transform 0.15s;
+}
+.company-card:hover {
+  border-color:#6366f1;
+  transform:translateY(-2px);
+}
+.rating-bar {
+  height:4px;
+  border-radius:99px;
+  background:var(--surface-3);
+  margin-top:3px;
+}
+.rating-fill {
+  height:4px;
+  border-radius:99px;
+  transition:width 0.8s ease;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+<div class="col-lg-11">
+
+  <!-- ── Hero ─────────────────────────────────────────────────────────────── -->
+  <div class="card mb-4 p-4" style="border-color:
+    {% if record.growth_forecast == 'Growing Fast' %}rgba(16,185,129,0.4)
+    {% elif record.growth_forecast == 'Growing' %}rgba(99,102,241,0.4)
+    {% else %}rgba(245,158,11,0.35){% endif %};
+    background:linear-gradient(135deg,rgba(99,102,241,0.05),var(--surface-1));">
+
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+      <div>
+        <h3 class="fw-700 mb-1" style="font-size:1.25rem;">{{ subfield_name }}</h3>
+        <div style="color:var(--text-muted);font-size:0.83rem;">
+          📍 {{ record.region }} &nbsp;·&nbsp;
+          {{ record.get_experience_level_display }} &nbsp;·&nbsp;
+          Indian Job Market 2024–25
+        </div>
+      </div>
+      <span class="badge rounded-pill px-3 py-2" style="font-size:0.85rem;
+        {% if record.growth_forecast == 'Growing Fast' %}background:rgba(16,185,129,0.15);color:#10b981;border:1px solid rgba(16,185,129,0.3)
+        {% elif record.growth_forecast == 'Growing' %}background:rgba(99,102,241,0.15);color:#818cf8;border:1px solid rgba(99,102,241,0.3)
+        {% else %}background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3){% endif %}">
+        {{ record.growth_forecast }}
+      </span>
+    </div>
+
+    <!-- KPI row -->
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <div style="background:var(--surface-2);border-radius:12px;padding:1rem;text-align:center;border:1px solid var(--border);">
+          <div style="font-size:1.6rem;font-weight:700;color:#22d3ee;">
+            {{ record.job_availability_score|floatformat:1 }}<span style="font-size:0.75rem;color:var(--text-muted)">/10</span>
+          </div>
+          <div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.2rem;">Job Availability</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div style="background:var(--surface-2);border-radius:12px;padding:1rem;text-align:center;border:1px solid var(--border);">
+          <div style="font-size:1.1rem;font-weight:700;color:#10b981;">
+            {% if record.avg_salary_estimate %}₹{{ record.avg_salary_estimate|floatformat:0 }}{% else %}—{% endif %}
+          </div>
+          <div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.2rem;">Avg Salary/Year</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div style="background:var(--surface-2);border-radius:12px;padding:1rem;text-align:center;border:1px solid var(--border);">
+          <div style="font-size:1rem;font-weight:700;color:#a855f7;">{{ record.growth_forecast }}</div>
+          <div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.2rem;">Market Trend</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div style="background:var(--surface-2);border-radius:12px;padding:1rem;text-align:center;border:1px solid var(--border);">
+          <div style="font-size:1rem;font-weight:700;color:#f59e0b;">{{ companies|length }}+</div>
+          <div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.2rem;">Companies Hiring</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Roles + Skills + Salary Row ─────────────────────────────────────── -->
+  <div class="row g-4 mb-4">
+
+    <!-- Job Roles -->
+    {% if roles %}
+    <div class="col-md-4">
+      <div class="card p-3 h-100">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span style="width:4px;height:18px;background:#6366f1;border-radius:2px;display:inline-block;"></span>
+          <h6 class="fw-700 mb-0" style="font-size:0.9rem;">Job Roles / Designations</h6>
+        </div>
+        <div>
+          {% for role in roles %}
+          <span class="role-pill">{{ role }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Skills -->
+    {% if skills %}
+    <div class="col-md-4">
+      <div class="card p-3 h-100">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span style="width:4px;height:18px;background:#22d3ee;border-radius:2px;display:inline-block;"></span>
+          <h6 class="fw-700 mb-0" style="font-size:0.9rem;">In-Demand Skills</h6>
+        </div>
+        <div>
+          {% for skill in skills %}
+          <span class="skill-pill">{{ skill }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Salary by experience -->
+    {% if salary_entry or salary_mid or salary_senior %}
+    <div class="col-md-4">
+      <div class="card p-3 h-100">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span style="width:4px;height:18px;background:#10b981;border-radius:2px;display:inline-block;"></span>
+          <h6 class="fw-700 mb-0" style="font-size:0.9rem;">Salary by Experience</h6>
+        </div>
+        {% if salary_entry %}
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span style="font-size:0.78rem;color:var(--text-muted);">🌱 Fresher / Entry</span>
+          <span style="font-size:0.8rem;font-weight:600;color:#10b981;">{{ salary_entry }}</span>
+        </div>
+        {% endif %}
+        {% if salary_mid %}
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span style="font-size:0.78rem;color:var(--text-muted);">📈 Mid Level (3–6 yrs)</span>
+          <span style="font-size:0.8rem;font-weight:600;color:#6366f1;">{{ salary_mid }}</span>
+        </div>
+        {% endif %}
+        {% if salary_senior %}
+        <div class="d-flex justify-content-between align-items-center">
+          <span style="font-size:0.78rem;color:var(--text-muted);">🏆 Senior (7+ yrs)</span>
+          <span style="font-size:0.8rem;font-weight:600;color:#f59e0b;">{{ salary_senior }}</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- ── Top Companies Hiring (from subfield data) ────────────────────────── -->
+  {% if live_companies %}
+  <div class="card mb-4 p-4">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <span style="width:4px;height:18px;background:#10b981;border-radius:2px;display:inline-block;"></span>
+      <h5 class="fw-700 mb-0" style="font-size:0.95rem;">
+        Top Companies Hiring for {{ subfield_name }}
+      </h5>
+    </div>
+    <div>
+      {% for co in live_companies %}
+      <span class="co-pill">{{ co }}</span>
+      {% endfor %}
+    </div>
+    <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.75rem;margin-bottom:0;">
+      💡 Apply directly on LinkedIn, Naukri, Instahyre, or the company's careers page.
+    </p>
+  </div>
+  {% endif %}
+
+  <!-- ── Glassdoor-style Company Cards ────────────────────────────────────── -->
+  {% if companies %}
+  <div class="mb-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <h5 class="fw-700 mb-0" style="font-size:0.95rem;">
+      Company Reviews & Culture (Glassdoor-style)
+    </h5>
+    <div class="d-flex gap-2 flex-wrap">
+      <button class="tab-btn active" onclick="filterCos('all',this)">All</button>
+      <button class="tab-btn" onclick="filterCos('startup',this)">🚀 Startups</button>
+      <button class="tab-btn" onclick="filterCos('mid',this)">🏢 Mid-size</button>
+      <button class="tab-btn" onclick="filterCos('big',this)">🌐 Big Corp</button>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4" id="co-cards">
+    {% for co in companies %}
+    <div class="col-md-6 co-item" data-type="{{ co.type_key }}">
+      <div class="company-card">
+
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <div class="fw-600" style="font-size:0.92rem;color:#e2e4f0;">{{ co.name }}</div>
+            <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
+              <span class="badge" style="font-size:0.68rem;padding:0.2em 0.6em;border-radius:5px;
+                {% if co.type_key == 'startup' %}background:rgba(16,185,129,0.12);color:#10b981;border:1px solid rgba(16,185,129,0.2)
+                {% elif co.type_key == 'mid' %}background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.2)
+                {% else %}background:rgba(99,102,241,0.12);color:#818cf8;border:1px solid rgba(99,102,241,0.2){% endif %}">
+                {{ co.type }}
+              </span>
+              <span style="font-size:0.72rem;color:var(--text-muted);">{{ co.size }} employees</span>
+            </div>
+          </div>
+          <!-- Rating -->
+          <div style="text-align:center;flex-shrink:0;">
+            <div style="font-size:1.4rem;font-weight:700;
+              color:{% if co.rating >= 4.3 %}#10b981{% elif co.rating >= 3.8 %}#f59e0b{% else %}#f43f5e{% endif %}">
+              {{ co.rating }}
+            </div>
+            <div style="font-size:0.6rem;color:var(--text-muted);">Glassdoor</div>
+            <div style="font-size:0.7rem;color:#f59e0b;">
+              {% if co.rating >= 4.5 %}★★★★★{% elif co.rating >= 4.0 %}★★★★☆{% elif co.rating >= 3.5 %}★★★☆☆{% else %}★★☆☆☆{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Salary -->
+        <div class="mb-2">
+          <span style="font-size:0.75rem;color:var(--text-muted);">Salary: </span>
+          <span style="font-size:0.82rem;font-weight:600;color:#10b981;">{{ co.salary_range }}</span>
+        </div>
+
+        <!-- WLB / Growth / Culture bars -->
+        <div class="row g-1 mb-3">
+          {% for label, val, color in co.ratings_list|default:'' %}{% endfor %}
+          <div class="col-4 text-center">
+            <div style="font-size:0.62rem;color:var(--text-muted);">Work-Life</div>
+            <div style="font-size:0.82rem;font-weight:700;color:{% if co.wlb >= 4.0 %}#10b981{% elif co.wlb >= 3.5 %}#f59e0b{% else %}#f43f5e{% endif %}">{{ co.wlb }}</div>
+            <div class="rating-bar"><div class="rating-fill" style="width:{% widthratio co.wlb 5 100 %}%;background:{% if co.wlb >= 4.0 %}#10b981{% elif co.wlb >= 3.5 %}#f59e0b{% else %}#f43f5e{% endif %}"></div></div>
+          </div>
+          <div class="col-4 text-center">
+            <div style="font-size:0.62rem;color:var(--text-muted);">Growth</div>
+            <div style="font-size:0.82rem;font-weight:700;color:{% if co.growth >= 4.0 %}#10b981{% elif co.growth >= 3.5 %}#f59e0b{% else %}#f43f5e{% endif %}">{{ co.growth }}</div>
+            <div class="rating-bar"><div class="rating-fill" style="width:{% widthratio co.growth 5 100 %}%;background:{% if co.growth >= 4.0 %}#10b981{% elif co.growth >= 3.5 %}#f59e0b{% else %}#f43f5e{% endif %}"></div></div>
+          </div>
+          <div class="col-4 text-center">
+            <div style="font-size:0.62rem;color:var(--text-muted);">Culture</div>
+            <div style="font-size:0.82rem;font-weight:700;color:{% if co.culture >= 4.0 %}#10b981{% elif co.culture >= 3.5 %}#f59e0b{% else %}#f43f5e{% endif %}">{{ co.culture }}</div>
+            <div class="rating-bar"><div class="rating-fill" style="width:{% widthratio co.culture 5 100 %}%;background:{% if co.culture >= 4.0 %}#10b981{% elif co.culture >= 3.5 %}#f59e0b{% else %}#f43f5e{% endif %}"></div></div>
+          </div>
+        </div>
+
+        <!-- Pros -->
+        <div class="mb-2">
+          <div style="font-size:0.7rem;font-weight:600;color:#10b981;margin-bottom:0.2rem;">✅ Pros</div>
+          {% for pro in co.pros %}<div style="font-size:0.76rem;color:#c4c9e8;">• {{ pro }}</div>{% endfor %}
+        </div>
+
+        <!-- Cons -->
+        <div class="mb-2">
+          <div style="font-size:0.7rem;font-weight:600;color:#f43f5e;margin-bottom:0.2rem;">❌ Cons</div>
+          {% for con in co.cons %}<div style="font-size:0.76rem;color:#c4c9e8;">• {{ con }}</div>{% endfor %}
+        </div>
+
+        <!-- Interview tip -->
+        <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.18);border-radius:8px;padding:0.55rem 0.7rem;">
+          <div style="font-size:0.68rem;font-weight:600;color:#f59e0b;margin-bottom:0.15rem;">💡 Interview Tip</div>
+          <div style="font-size:0.76rem;color:#c4c9e8;">{{ co.interview_tip }}</div>
+        </div>
+
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- ── AI Market Insight ────────────────────────────────────────────────── -->
+  {% if record.ai_career_advice %}
+  <div class="card mb-4 p-4" style="border-color:rgba(34,211,238,0.25);background:linear-gradient(135deg,rgba(34,211,238,0.04),var(--surface-1));">
+    <div class="d-flex align-items-start gap-3">
+      <div style="width:42px;height:42px;border-radius:12px;background:rgba(34,211,238,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="bi bi-graph-up-arrow" style="color:#22d3ee;font-size:1.1rem;"></i>
+      </div>
+      <div>
+        <div style="font-weight:600;margin-bottom:0.4rem;font-size:0.9rem;">
+          Market Insight — {{ subfield_name }}
+          <span style="font-size:0.7rem;color:var(--text-muted);font-weight:400;margin-left:0.5rem;">NASSCOM · LinkedIn India · Naukri 2024–25</span>
+        </div>
+        <p style="color:#c4c9e8;font-size:0.88rem;line-height:1.75;margin:0;">{{ record.ai_career_advice }}</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ── Actions ──────────────────────────────────────────────────────────── -->
+  <div class="d-flex gap-3 flex-wrap">
+    <a href="{% url 'jobs' %}" class="btn btn-primary"><i class="bi bi-plus me-1"></i>New Forecast</a>
+    <a href="{% url 'chatbot' %}" class="btn btn-outline-primary"><i class="bi bi-robot me-1"></i>Ask AI About This Role</a>
+    <a href="{% url 'news' %}" class="btn btn-outline-secondary"><i class="bi bi-newspaper me-1"></i>Latest News</a>
+    <a href="{% url 'job_history' %}" class="btn btn-outline-secondary"><i class="bi bi-clock-history me-1"></i>History</a>
+  </div>
+
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterCos(type, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.co-item').forEach(el => {
+    el.style.display = (type === 'all' || el.dataset.type === type) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

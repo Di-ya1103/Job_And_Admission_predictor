@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Reports — AJPS{% endblock %}
+{% block page_title %}Analytics Reports{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Summary Cards -->
+  <div class="col-12">
+    <h5 class="fw-600 mb-3" style="font-size:1rem;color:var(--text-muted);letter-spacing:0.04em;">Your Summary</h5>
+  </div>
+
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon indigo"><i class="bi bi-mortarboard"></i></div>
+      <div>
+        <div class="stat-value">{{ stats.total_predictions }}</div>
+        <div class="stat-label">Predictions Run</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon cyan"><i class="bi bi-briefcase"></i></div>
+      <div>
+        <div class="stat-value">{{ stats.total_job_queries }}</div>
+        <div class="stat-label">Job Queries</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon emerald"><i class="bi bi-check-circle"></i></div>
+      <div>
+        <div class="stat-value">{{ stats.high_chance_count }}</div>
+        <div class="stat-label">High Chance Outcomes</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon amber"><i class="bi bi-calendar3"></i></div>
+      <div>
+        <div class="stat-value">{{ request.user.created_at|date:"M Y" }}</div>
+        <div class="stat-label">Member Since</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Latest Prediction Detail -->
+  {% if stats.latest_prediction %}
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-mortarboard me-2" style="color:#6366f1"></i>Latest Prediction</div>
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between mb-3">
+          <span style="color:var(--text-muted);font-size:0.85rem;">Course</span>
+          <span class="fw-600">{{ stats.latest_prediction.course|title }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span style="color:var(--text-muted);font-size:0.85rem;">Region</span>
+          <span class="fw-600">{{ stats.latest_prediction.region }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span style="color:var(--text-muted);font-size:0.85rem;">Score</span>
+          <span class="fw-600">{{ stats.latest_prediction.gpa_score }}/100</span>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span style="color:var(--text-muted);font-size:0.85rem;">Chance</span>
+          <span class="badge rounded-pill
+            {% if stats.latest_prediction.admission_chance_label == 'High' %}badge-high
+            {% elif stats.latest_prediction.admission_chance_label == 'Medium' %}badge-medium
+            {% else %}badge-low{% endif %}"
+            style="font-size:0.78rem;padding:0.3em 0.8em;">
+            {{ stats.latest_prediction.admission_chance_label }} — {{ stats.latest_prediction.chance_percentage }}%
+          </span>
+        </div>
+        <a href="{% url 'prediction_result' stats.latest_prediction.pk %}" class="btn btn-outline-primary btn-sm mt-2">
+          View Full Result →
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Latest Job Query Detail -->
+  {% if stats.latest_job %}
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-briefcase me-2" style="color:#22d3ee"></i>Latest Job Query</div>
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between mb-3">
+          <span style="color:var(--text-muted);font-size:0.85rem;">Field</span>
+          <span class="fw-600">{{ stats.latest_job.field|title }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span style="color:var(--text-muted);font-size:0.85rem;">Region</span>
+          <span class="fw-600">{{ stats.latest_job.region }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span style="color:var(--text-muted);font-size:0.85rem;">Availability</span>
+          <span class="fw-600">{{ stats.latest_job.job_availability_score|floatformat:1 }}/10</span>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span style="color:var(--text-muted);font-size:0.85rem;">Market Trend</span>
+          <span class="badge rounded-pill" style="font-size:0.78rem;padding:0.3em 0.8em;
+            {% if stats.latest_job.growth_forecast == 'Growing Fast' %}background:rgba(16,185,129,0.15);color:#10b981;border:1px solid rgba(16,185,129,0.3)
+            {% elif stats.latest_job.growth_forecast == 'Growing' %}background:rgba(99,102,241,0.15);color:#818cf8;border:1px solid rgba(99,102,241,0.3)
+            {% elif stats.latest_job.growth_forecast == 'Stable' %}background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3)
+            {% else %}background:rgba(244,63,94,0.15);color:#f43f5e;border:1px solid rgba(244,63,94,0.3){% endif %}">
+            {{ stats.latest_job.growth_forecast }}
+          </span>
+        </div>
+        <a href="{% url 'job_result' stats.latest_job.pk %}" class="btn btn-outline-primary btn-sm mt-2">
+          View Full Result →
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- API Docs quick reference -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-code-slash me-2" style="color:#6366f1"></i>API Quick Reference</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-dark mb-0" style="font-size:0.83rem;font-family:'JetBrains Mono',monospace;">
+            <thead style="background:var(--surface-2);">
+              <tr><th class="ps-4">Method</th><th>Endpoint</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              {% for method, endpoint, desc in api_docs %}
+              <tr>
+                <td class="ps-4"><span class="badge" style="background:{% if method == 'POST' %}rgba(99,102,241,0.2);color:#818cf8{% else %}rgba(16,185,129,0.15);color:#10b981{% endif %};font-size:0.72rem;">{{ method }}</span></td>
+                <td style="color:#22d3ee;">{{ endpoint }}</td>
+                <td style="color:var(--text-muted);font-family:'Space Grotesk',sans-serif;">{{ desc }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+/* ── AJPS Custom Styles ─────────────────────────────────────────────────────
+   Augments base.html variables with component-level tweaks.
+   Load order: Bootstrap → this file → page-specific inline styles.
+────────────────────────────────────────────────────────────────────────────── */
+
+/* ── Utility ─────────────────────────────────────────────────────────────── */
+.fw-600 { font-weight: 600 !important; }
+.fw-700 { font-weight: 700 !important; }
+.text-indigo { color: #6366f1 !important; }
+.text-cyan   { color: #22d3ee !important; }
+.text-emerald{ color: #10b981 !important; }
+.bg-surface-2{ background: #1c1f35 !important; }
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #131625; }
+::-webkit-scrollbar-thumb { background: #252944; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+
+/* ── Tables ──────────────────────────────────────────────────────────────── */
+.table-dark {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: rgba(99,102,241,0.06);
+  --bs-table-border-color: rgba(99,102,241,0.1);
+}
+.table th {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7b7fa8;
+  border-bottom: 1px solid rgba(99,102,241,0.15) !important;
+}
+.table td { vertical-align: middle; }
+
+/* ── Breadcrumb ──────────────────────────────────────────────────────────── */
+.breadcrumb-item + .breadcrumb-item::before { color: #7b7fa8; }
+.breadcrumb-item a { color: #6366f1; text-decoration: none; }
+.breadcrumb-item.active { color: #e2e4f0; }
+
+/* ── Form range input ────────────────────────────────────────────────────── */
+.form-range::-webkit-slider-thumb { background: #6366f1; }
+.form-range::-moz-range-thumb     { background: #6366f1; border: none; }
+
+/* ── Skill badge ─────────────────────────────────────────────────────────── */
+.skill-badge {
+  display: inline-block;
+  background: rgba(99,102,241,0.12);
+  color: #818cf8;
+  border: 1px solid rgba(99,102,241,0.25);
+  border-radius: 7px;
+  padding: 0.3em 0.75em;
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* ── Hover lift ──────────────────────────────────────────────────────────── */
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+}
+
+/* ── Glow text ───────────────────────────────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(90deg, #6366f1, #22d3ee);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── Alert overrides ─────────────────────────────────────────────────────── */
+.alert-danger  { background: rgba(244,63,94,0.1);  border-color: rgba(244,63,94,0.3);  color: #fca5a5; }
+.alert-success { background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); color: #6ee7b7; }
+.alert-warning { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); color: #fcd34d; }
+
+/* ── Spinner colour ──────────────────────────────────────────────────────── */
+.spinner-border { color: #6366f1; }
+
+/* ── Mobile tweaks ───────────────────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .page-content { padding: 1.25rem 1rem; }
+  .stat-card    { padding: 1rem; }
+  .stat-value   { font-size: 1.4rem; }
+}
+
+/* Add this inside <style> or as a <link> in base.html <head> */
+/* Or paste into your existing custom.css file */
+
+body.light-mode {
+  background: #f5f4f0 !important;
+}
+body.light-mode .card {
+  background: #ffffff !important;
+  border-color: rgba(0,0,0,0.1) !important;
+}
+body.light-mode .sidebar {
+  background: #fafaf8 !important;
+  border-color: rgba(0,0,0,0.08) !important;
+}
+body.light-mode .nav-link {
+  color: #4a4a4a !important;
+}
+body.light-mode .nav-link:hover,
+body.light-mode .nav-link.active {
+  background: rgba(79,70,229,0.08) !important;
+  color: #4f46e5 !important;
+}
+body.light-mode .topbar {
+  background: #ffffff !important;
+  border-color: rgba(0,0,0,0.08) !important;
+}
+body.light-mode .form-control,
+body.light-mode .form-select {
+  background: #ffffff !important;
+  border-color: rgba(0,0,0,0.15) !important;
+  color: #1a1a1a !important;
+}
+body.light-mode .main-content {
+  background: #f5f4f0 !important;
+}
+body.light-mode p,
+body.light-mode div,
+body.light-mode span,
+body.light-mode h1,
+body.light-mode h2,
+body.light-mode h3,
+body.light-mode h4,
+body.light-mode h5,
+body.light-mode label {
+  color: inherit;
+}

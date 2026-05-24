@@ -1,0 +1,41 @@
+region,course,institution_name,year,total_seats,applicants,admitted,cutoff_score,acceptance_rate,avg_gpa
+Gujarat,engineering,IIT Bombay,2023,120,4800,108,88.5,2.25,82.3
+Gujarat,computer_science,BITS Pilani,2023,180,7200,162,85.0,2.25,80.1
+Gujarat,medicine,AIIMS Delhi,2023,100,6500,90,92.0,1.38,88.7
+Maharashtra,engineering,IIT Bombay,2023,150,6000,135,87.0,2.25,81.5
+Maharashtra,business,IIM Ahmedabad,2023,380,18000,342,78.5,1.90,76.4
+Maharashtra,data_science,IIT Bombay,2023,60,2400,54,83.5,2.25,79.8
+Delhi,law,NLU Delhi,2023,120,3600,108,80.0,3.00,74.2
+Delhi,computer_science,IIT Delhi,2023,200,8000,180,86.5,2.25,82.0
+Delhi,medicine,AIIMS Delhi,2023,100,7000,90,93.5,1.29,89.5
+Karnataka,engineering,IISc Bangalore,2023,90,3600,81,89.0,2.25,84.1
+Karnataka,computer_science,IIIT Hyderabad,2023,150,6000,135,84.0,2.25,79.5
+Karnataka,data_science,IIIT Bangalore,2023,75,3000,68,82.0,2.27,78.2
+Tamil Nadu,medicine,CMC Vellore,2023,100,5000,90,91.5,1.80,87.3
+Tamil Nadu,engineering,NIT Trichy,2023,200,8000,180,82.0,2.25,77.6
+Kerala,medicine,JIPMER,2023,150,7500,135,90.0,1.80,86.2
+Kerala,education,Kerala University,2023,100,1500,90,65.0,6.00,68.4
+West Bengal,arts,Jadavpur Kolkata,2023,200,4000,180,70.0,4.50,72.3
+West Bengal,science,Jadavpur Kolkata,2023,120,2400,108,72.0,4.50,73.8
+Uttar Pradesh,law,BHU Varanasi,2023,100,3000,90,75.0,3.00,71.2
+Uttar Pradesh,arts,BHU Varanasi,2023,300,6000,270,65.0,4.50,69.5
+Punjab,engineering,NIT Jalandhar,2023,180,5400,162,79.0,3.00,75.4
+Rajasthan,engineering,BITS Pilani,2023,200,8000,180,84.0,2.25,79.8
+Rajasthan,law,NLU Jodhpur,2023,80,2400,72,77.5,3.00,73.1
+Gujarat,design,NID Ahmedabad,2023,60,1800,54,76.0,3.00,74.6
+Gujarat,business,IIM Ahmedabad,2022,400,19000,360,79.0,1.89,76.8
+Maharashtra,engineering,VIT,2022,500,15000,450,75.0,3.00,73.2
+Delhi,data_science,IIM Calcutta,2022,80,3200,72,81.5,2.25,78.4
+Karnataka,medicine,Manipal College,2022,250,8000,225,82.0,2.81,79.1
+Tamil Nadu,computer_science,IIT Madras,2022,180,7200,162,86.0,2.25,81.7
+Kerala,business,TISS Mumbai,2022,120,4800,108,74.5,2.25,72.8
+Telangana,computer_science,IIIT Hyderabad,2023,200,8000,180,85.0,2.25,80.6
+Telangana,data_science,IIT Hyderabad,2023,60,2400,54,82.5,2.25,78.9
+Andhra Pradesh,engineering,NIT Warangal,2023,300,9000,270,80.0,3.00,76.3
+Andhra Pradesh,science,Andhra University,2023,200,4000,180,68.0,4.50,70.5
+Madhya Pradesh,law,NLU Bhopal,2023,80,2400,72,74.0,3.00,71.8
+Madhya Pradesh,education,DAVV Indore,2023,150,2250,135,62.0,6.00,66.4
+Himachal Pradesh,engineering,NIT Hamirpur,2023,200,6000,180,77.0,3.00,74.1
+Uttarakhand,science,IIT Roorkee,2023,100,4000,90,84.5,2.25,80.7
+Assam,arts,Gauhati University,2023,300,5000,270,63.0,5.40,67.2
+Bihar,engineering,NIT Patna,2023,200,8000,180,76.5,2.25,73.8

@@ -1,0 +1,32 @@
+# ── AJPS Requirements ─────────────────────────────────────────────────────────
+# Verified compatible with Python 3.13 on Windows, Mac, and Linux.
+
+# Core Django
+Django==5.1.4
+djangorestframework==3.15.2
+djangorestframework-simplejwt==5.3.1
+django-cors-headers==4.6.0
+
+# Environment variables
+python-decouple==3.8
+
+# Machine Learning (all have Python 3.13 wheels on PyPI)
+scikit-learn==1.6.1
+numpy==2.2.1
+joblib==1.4.2
+
+# HTTP (for Mistral API calls)
+requests==2.32.3
+
+# Image handling
+Pillow==11.1.0
+
+# RSS feed parsing for live news feature
+feedparser==6.0.11
+
+# Forms + Bootstrap
+django-crispy-forms==2.3
+crispy-bootstrap5==2024.10
+
+# Static file serving
+whitenoise==6.8.2

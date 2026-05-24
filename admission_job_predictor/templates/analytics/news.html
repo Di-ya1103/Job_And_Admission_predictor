@@ -1,0 +1,380 @@
+{% extends "base.html" %}
+{% block title %}Live News — AJPS{% endblock %}
+{% block page_title %}Live Market & Education News{% endblock %}
+
+{% block extra_css %}
+<style>
+.news-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  transition: border-color 0.2s, transform 0.15s;
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
+  height: 100%;
+}
+.news-card:hover {
+  border-color: #6366f1;
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+.news-pill {
+  display: inline-block;
+  padding: 0.18em 0.65em;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.pill-indigo  { background: rgba(99,102,241,0.15);  color: #818cf8; border: 1px solid rgba(99,102,241,0.25); }
+.pill-cyan    { background: rgba(34,211,238,0.12);  color: #22d3ee; border: 1px solid rgba(34,211,238,0.2); }
+.pill-emerald { background: rgba(16,185,129,0.12);  color: #10b981; border: 1px solid rgba(16,185,129,0.2); }
+.pill-amber   { background: rgba(245,158,11,0.12);  color: #f59e0b; border: 1px solid rgba(245,158,11,0.2); }
+.pill-purple  { background: rgba(168,85,247,0.12);  color: #a855f7; border: 1px solid rgba(168,85,247,0.2); }
+.pill-pink    { background: rgba(244,63,94,0.12);   color: #f43f5e; border: 1px solid rgba(244,63,94,0.2); }
+.pill-coral   { background: rgba(249,115,22,0.12);  color: #f97316; border: 1px solid rgba(249,115,22,0.2); }
+
+.section-tab {
+  padding: 0.45rem 1.1rem;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.section-tab.active,
+.section-tab:hover {
+  background: rgba(99,102,241,0.15);
+  border-color: #6366f1;
+  color: #818cf8;
+}
+
+.news-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #e2e4f0;
+  line-height: 1.45;
+  margin: 0.4rem 0 0.35rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.news-summary {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 0.6rem;
+}
+.news-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.news-source {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.news-time {
+  font-size: 0.72rem;
+  color: #6366f1;
+  font-weight: 500;
+}
+
+.stat-pill {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1.25rem;
+  text-align: center;
+}
+
+/* Pulse dot for live indicator */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(0.85); }
+}
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #10b981;
+  display: inline-block;
+  margin-right: 6px;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+.refresh-btn {
+  padding: 0.4rem 0.9rem;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif;
+  transition: all 0.15s;
+}
+.refresh-btn:hover { border-color: #6366f1; color: #818cf8; }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 6px;
+}
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Header row ──────────────────────────────────────────────────────────── -->
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+  <div>
+    <h2 class="fw-700 mb-1" style="font-size:1.25rem;">
+      <span class="live-dot"></span>
+      <span style="background:linear-gradient(90deg,#6366f1,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+        Live News Feed
+      </span>
+    </h2>
+    <p style="color:var(--text-muted);font-size:0.82rem;margin:0;">
+      {{ total_articles }}+ articles · Job market, admissions, startups · Updated every 30 min
+    </p>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    <button class="refresh-btn" onclick="refreshNews()">
+      <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+    </button>
+    <a href="{% url 'chatbot' %}" class="btn btn-primary btn-sm">
+      <i class="bi bi-robot me-1"></i>Ask AI
+    </a>
+  </div>
+</div>
+
+<!-- ── KPI pills ───────────────────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-pill">
+      <div style="font-size:1.4rem;font-weight:700;color:#6366f1;">{{ job_news|length }}</div>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.15rem;">Job Market Articles</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-pill">
+      <div style="font-size:1.4rem;font-weight:700;color:#22d3ee;">{{ education_news|length }}</div>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.15rem;">Education Articles</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-pill">
+      <div style="font-size:1.4rem;font-weight:700;color:#10b981;">{{ startup_news|length }}</div>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.15rem;">Startup Articles</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-pill">
+      <div style="font-size:1.4rem;font-weight:700;color:#f59e0b;">{{ total_articles }}</div>
+      <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.15rem;">Total Today</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Filter tabs ─────────────────────────────────────────────────────────── -->
+<div class="d-flex gap-2 mb-4 flex-wrap">
+  <button class="section-tab active" onclick="showSection('all', this)">All News</button>
+  <button class="section-tab" onclick="showSection('jobs', this)">
+    <i class="bi bi-briefcase me-1"></i>Job Market
+  </button>
+  <button class="section-tab" onclick="showSection('edu', this)">
+    <i class="bi bi-mortarboard me-1"></i>Education
+  </button>
+  <button class="section-tab" onclick="showSection('startup', this)">
+    <i class="bi bi-lightning me-1"></i>Startups
+  </button>
+</div>
+
+<!-- ── Job Market News ─────────────────────────────────────────────────────── -->
+<div id="section-jobs" class="news-section">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <span style="width:4px;height:18px;background:#6366f1;border-radius:2px;display:inline-block;"></span>
+    <h5 class="fw-600 mb-0" style="font-size:0.95rem;">Job Market & Hiring</h5>
+  </div>
+  {% if job_news %}
+  <div class="row g-3 mb-4">
+    {% for article in job_news %}
+    <div class="col-md-6 col-lg-4">
+      <a href="{{ article.url }}" target="_blank" rel="noopener" class="news-card">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="news-pill pill-{{ article.color }}">{{ article.category }}</span>
+        </div>
+        <div class="news-title">{{ article.title }}</div>
+        {% if article.summary %}
+        <div class="news-summary">{{ article.summary }}</div>
+        {% endif %}
+        <div class="news-meta">
+          <span class="news-source">{{ article.source }}</span>
+          {% if article.published %}
+          <span class="news-time">{{ article.published }}</span>
+          {% endif %}
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card p-4 text-center mb-4">
+    <i class="bi bi-rss" style="font-size:2rem;color:var(--text-muted)"></i>
+    <p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.5rem;">
+      Loading news... Install feedparser: <code>pip install feedparser</code>
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── Education News ──────────────────────────────────────────────────────── -->
+<div id="section-edu" class="news-section">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <span style="width:4px;height:18px;background:#a855f7;border-radius:2px;display:inline-block;"></span>
+    <h5 class="fw-600 mb-0" style="font-size:0.95rem;">Education & Admissions</h5>
+  </div>
+  {% if education_news %}
+  <div class="row g-3 mb-4">
+    {% for article in education_news %}
+    <div class="col-md-6 col-lg-4">
+      <a href="{{ article.url }}" target="_blank" rel="noopener" class="news-card">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="news-pill pill-{{ article.color }}">{{ article.category }}</span>
+        </div>
+        <div class="news-title">{{ article.title }}</div>
+        {% if article.summary %}
+        <div class="news-summary">{{ article.summary }}</div>
+        {% endif %}
+        <div class="news-meta">
+          <span class="news-source">{{ article.source }}</span>
+          {% if article.published %}
+          <span class="news-time">{{ article.published }}</span>
+          {% endif %}
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card p-4 text-center mb-4">
+    <i class="bi bi-newspaper" style="font-size:2rem;color:var(--text-muted)"></i>
+    <p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.5rem;">
+      No education news loaded. Make sure <code>feedparser</code> is installed.
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── Startup News ────────────────────────────────────────────────────────── -->
+<div id="section-startup" class="news-section">
+  <div class="d-flex align-items-center gap-2 mb-3">
+    <span style="width:4px;height:18px;background:#10b981;border-radius:2px;display:inline-block;"></span>
+    <h5 class="fw-600 mb-0" style="font-size:0.95rem;">Indian Startups & Funding</h5>
+  </div>
+  {% if startup_news %}
+  <div class="row g-3 mb-4">
+    {% for article in startup_news %}
+    <div class="col-md-6 col-lg-4">
+      <a href="{{ article.url }}" target="_blank" rel="noopener" class="news-card">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="news-pill pill-{{ article.color }}">{{ article.category }}</span>
+        </div>
+        <div class="news-title">{{ article.title }}</div>
+        {% if article.summary %}
+        <div class="news-summary">{{ article.summary }}</div>
+        {% endif %}
+        <div class="news-meta">
+          <span class="news-source">{{ article.source }}</span>
+          {% if article.published %}
+          <span class="news-time">{{ article.published }}</span>
+          {% endif %}
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card p-4 text-center mb-4">
+    <i class="bi bi-rocket" style="font-size:2rem;color:var(--text-muted)"></i>
+    <p style="color:var(--text-muted);font-size:0.85rem;margin-top:0.5rem;">
+      No startup news loaded.
+    </p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── AI Summary Prompt ───────────────────────────────────────────────────── -->
+<div class="card p-4" style="border-color:rgba(99,102,241,0.25);background:linear-gradient(135deg,rgba(99,102,241,0.05),var(--surface-1));">
+  <div class="d-flex align-items-center gap-3">
+    <div style="width:42px;height:42px;border-radius:12px;background:rgba(99,102,241,0.15);
+                display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <i class="bi bi-robot" style="color:#6366f1;font-size:1.1rem;"></i>
+    </div>
+    <div class="flex-grow-1">
+      <div style="font-weight:600;font-size:0.9rem;margin-bottom:0.25rem;">
+        Want AI analysis of these trends?
+      </div>
+      <div style="color:var(--text-muted);font-size:0.8rem;">
+        Ask the AI chatbot to analyse job market trends, explain company news, or give career advice based on current events.
+      </div>
+    </div>
+    <a href="{% url 'chatbot' %}" class="btn btn-primary btn-sm flex-shrink-0">
+      Open Chatbot
+    </a>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showSection(sec, btn) {
+  // Update tabs
+  document.querySelectorAll('.section-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  // Show/hide sections
+  const sections = {
+    all:     ['section-jobs', 'section-edu', 'section-startup'],
+    jobs:    ['section-jobs'],
+    edu:     ['section-edu'],
+    startup: ['section-startup'],
+  };
+  ['section-jobs', 'section-edu', 'section-startup'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = (sections[sec] || []).includes(id) ? '' : 'none';
+  });
+}
+
+async function refreshNews() {
+  const btn = document.querySelector('.refresh-btn');
+  btn.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i>Refreshing…';
+  btn.disabled = true;
+  try {
+    const res  = await fetch('/news/api/?category=all');
+    const data = await res.json();
+    // Simple reload — full page refresh is simplest for now
+    window.location.reload();
+  } catch(e) {
+    window.location.reload();
+  }
+}
+
+// Auto-refresh every 30 minutes
+setTimeout(() => window.location.reload(), 30 * 60 * 1000);
+</script>
+{% endblock %}

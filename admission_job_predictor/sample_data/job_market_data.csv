@@ -1,0 +1,51 @@
+region,field,year,total_jobs_posted,avg_salary,salary_currency,growth_rate,experience_level,remote_percentage
+Gujarat,computer_science,2023,8500,720000,INR,18.5,entry,45.0
+Gujarat,data_science,2023,3200,900000,INR,22.3,entry,52.0
+Gujarat,engineering,2023,12000,580000,INR,8.2,entry,12.0
+Gujarat,business,2023,5500,750000,INR,11.4,entry,28.0
+Maharashtra,computer_science,2023,25000,780000,INR,20.1,entry,48.0
+Maharashtra,data_science,2023,9000,950000,INR,24.5,entry,55.0
+Maharashtra,medicine,2023,15000,680000,INR,6.5,entry,8.0
+Maharashtra,law,2023,7000,650000,INR,5.2,entry,15.0
+Maharashtra,finance,2023,18000,820000,INR,9.8,entry,32.0
+Delhi,computer_science,2023,30000,820000,INR,21.5,entry,50.0
+Delhi,law,2023,12000,700000,INR,7.3,entry,20.0
+Delhi,business,2023,20000,800000,INR,12.1,entry,35.0
+Delhi,data_science,2023,11000,980000,INR,25.0,entry,58.0
+Delhi,media,2023,5000,420000,INR,3.2,entry,40.0
+Karnataka,computer_science,2023,35000,850000,INR,22.8,entry,52.0
+Karnataka,data_science,2023,12000,1020000,INR,26.3,entry,60.0
+Karnataka,design,2023,4500,520000,INR,14.2,entry,45.0
+Karnataka,engineering,2023,18000,620000,INR,10.1,entry,18.0
+Tamil Nadu,computer_science,2023,22000,720000,INR,17.5,entry,45.0
+Tamil Nadu,engineering,2023,20000,580000,INR,9.4,entry,14.0
+Tamil Nadu,medicine,2023,12000,660000,INR,5.8,entry,5.0
+Kerala,medicine,2023,10000,640000,INR,5.2,entry,6.0
+Kerala,education,2023,8000,420000,INR,2.1,entry,35.0
+West Bengal,arts,2023,6000,380000,INR,1.5,entry,40.0
+West Bengal,computer_science,2023,9000,680000,INR,15.2,entry,42.0
+Uttar Pradesh,engineering,2023,15000,520000,INR,7.8,entry,10.0
+Uttar Pradesh,education,2023,12000,400000,INR,3.5,entry,20.0
+Punjab,engineering,2023,10000,560000,INR,8.1,entry,12.0
+Rajasthan,engineering,2023,8000,540000,INR,7.2,entry,10.0
+Telangana,computer_science,2023,28000,800000,INR,21.0,entry,50.0
+Telangana,data_science,2023,10000,960000,INR,25.5,entry,58.0
+Gujarat,computer_science,2023,5200,1200000,INR,16.8,mid,40.0
+Maharashtra,computer_science,2023,15000,1350000,INR,18.5,mid,45.0
+Delhi,data_science,2023,7000,1600000,INR,22.0,mid,55.0
+Karnataka,computer_science,2023,20000,1450000,INR,20.5,mid,50.0
+Maharashtra,medicine,2023,9000,1400000,INR,7.0,mid,5.0
+Gujarat,engineering,2023,7000,1000000,INR,7.5,mid,10.0
+Delhi,law,2023,5000,1200000,INR,6.8,mid,18.0
+Karnataka,data_science,2023,8000,1750000,INR,24.0,mid,58.0
+Maharashtra,business,2023,12000,1500000,INR,11.0,mid,32.0
+Gujarat,computer_science,2023,2000,2200000,INR,14.5,senior,38.0
+Maharashtra,data_science,2023,3500,2800000,INR,20.2,senior,55.0
+Delhi,computer_science,2023,5000,2500000,INR,18.0,senior,48.0
+Karnataka,computer_science,2023,6000,2600000,INR,19.5,senior,50.0
+Maharashtra,medicine,2023,4000,2800000,INR,6.0,senior,3.0
+Delhi,law,2023,2000,2400000,INR,6.5,senior,12.0
+Maharashtra,business,2023,4500,3000000,INR,10.5,senior,30.0
+Gujarat,engineering,2023,3000,1800000,INR,7.0,senior,8.0
+Telangana,data_science,2023,4500,2600000,INR,23.0,senior,56.0
+Tamil Nadu,computer_science,2023,6000,2200000,INR,16.0,senior,44.0

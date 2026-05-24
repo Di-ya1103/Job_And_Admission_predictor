@@ -1,0 +1,660 @@
+{% extends "base.html" %}
+{% block title %}Explore Paths — AJPS{% endblock %}
+{% block page_title %}Explore Paths{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Theme toggle ─────────────────────────────────────────────── */
+body.light-mode {
+  --bg:       #f5f4f0;
+  --surface:  #ffffff;
+  --surface2: #f0eeea;
+  --border:   rgba(0,0,0,0.1);
+  --text:     #1a1a1a;
+  --muted:    #6b6b6b;
+  --accent:   #4f46e5;
+  --accent-bg:rgba(79,70,229,0.08);
+  --accent-border:rgba(79,70,229,0.25);
+  --green:    #0f6e56;
+  --green-bg: rgba(15,110,86,0.08);
+  --red:      #993c1d;
+}
+body:not(.light-mode) {
+  --bg:       #0d0f1a;
+  --surface:  #13152a;
+  --surface2: #1a1d33;
+  --border:   rgba(255,255,255,0.08);
+  --text:     #e8eaf6;
+  --muted:    #8890b5;
+  --accent:   #6366f1;
+  --accent-bg:rgba(99,102,241,0.1);
+  --accent-border:rgba(99,102,241,0.3);
+  --green:    #10b981;
+  --green-bg: rgba(16,185,129,0.08);
+  --red:      #f43f5e;
+}
+
+* { box-sizing: border-box; }
+
+.explore-wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 1rem 3rem;
+}
+
+/* ── Header ───────────────────────────────────────────────────── */
+.explore-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  gap: 1rem;
+}
+.explore-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 0.3rem;
+  letter-spacing: -0.02em;
+}
+.explore-header p {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* ── Theme toggle button ─────────────────────────────────────── */
+.theme-btn {
+  flex-shrink: 0;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.theme-btn:hover { color: var(--text); border-color: var(--accent); }
+
+/* ── Breadcrumb ──────────────────────────────────────────────── */
+.breadcrumb-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  min-height: 32px;
+  margin-bottom: 1.5rem;
+}
+.bc-chip {
+  font-size: 0.78rem;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  border-radius: 99px;
+  padding: 0.2em 0.75em;
+  font-weight: 500;
+}
+.bc-arrow { color: var(--muted); font-size: 0.75rem; }
+
+/* ── Step label ──────────────────────────────────────────────── */
+.step-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+.step-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 0.35rem;
+  letter-spacing: -0.01em;
+}
+.step-desc {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 0 0 1.5rem;
+  line-height: 1.6;
+}
+
+/* ── Steps ───────────────────────────────────────────────────── */
+.step { display: none; }
+.step.active { display: block; }
+
+/* ── Option grid ─────────────────────────────────────────────── */
+.option-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1.5rem;
+}
+.opt-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  position: relative;
+  user-select: none;
+  text-align: left;
+}
+.opt-card:hover {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  transform: translateY(-1px);
+}
+.opt-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.opt-card .oc-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.45rem;
+  display: block;
+  line-height: 1;
+}
+.opt-card .oc-label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.35;
+  margin-bottom: 0.2rem;
+}
+.opt-card .oc-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.opt-card .oc-check {
+  position: absolute;
+  top: 8px; right: 8px;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  color: #fff;
+}
+.opt-card.selected .oc-check { display: flex; }
+
+/* ── Unsure card (special style) ─────────────────────────────── */
+.opt-card.unsure-card {
+  border-style: dashed;
+  background: var(--surface2);
+}
+.opt-card.unsure-card:hover {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+/* ── Region grid (text only, 3-col) ─────────────────────────── */
+.region-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+.reg-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  text-align: center;
+}
+.reg-card:hover, .reg-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+/* ── Back button ─────────────────────────────────────────────── */
+.btn-back {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.84rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── Result card ─────────────────────────────────────────────── */
+.result-card {
+  background: var(--surface);
+  border: 1.5px solid var(--accent-border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.result-insight {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.75;
+  margin: 0.75rem 0 1.25rem;
+  border-left: 3px solid var(--accent-border);
+  padding-left: 0.9rem;
+}
+.action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+@media (max-width: 480px) { .action-grid { grid-template-columns: 1fr; } }
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  font-family: inherit;
+}
+.action-btn.primary {
+  background: var(--accent);
+  color: #fff;
+}
+.action-btn.primary:hover { opacity: 0.9; transform: translateY(-1px); }
+.action-btn.secondary {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.action-btn.secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── Unsure chatbot card ─────────────────────────────────────── */
+.chatbot-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  text-align: center;
+}
+.chatbot-card .cb-icon {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  margin: 0 auto 1rem;
+}
+.chatbot-card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 0.5rem;
+}
+.chatbot-card p {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0 0 1.25rem;
+  line-height: 1.7;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="explore-wrap">
+
+  <!-- Header -->
+  <div class="explore-header">
+    <div>
+      <h1>Find your path</h1>
+      <p>Answer a few questions and we'll show you colleges, jobs, and salaries tailored to you.</p>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle light/dark">☀️</button>
+  </div>
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb-row" id="breadcrumb"></div>
+
+  <!-- ── Step 1: Goal ──────────────────────────────────────────────────────── -->
+  <div class="step active" id="step-1">
+    <div class="step-label">Step 1 of 4</div>
+    <div class="step-title">What are you looking for?</div>
+    <div class="step-desc">We'll guide you from here — takes less than a minute.</div>
+    <div class="option-grid">
+      <div class="opt-card" onclick="pick1('study','Find a college / course','🎓')">
+        <span class="oc-icon">🎓</span>
+        <div class="oc-label">Find a college</div>
+        <div class="oc-sub">Admission chances, cutoffs, which college fits me</div>
+        <div class="oc-check">✓</div>
+      </div>
+      <div class="opt-card" onclick="pick1('work','Find a job / career','💼')">
+        <span class="oc-icon">💼</span>
+        <div class="oc-label">Find a job</div>
+        <div class="oc-sub">Salaries, companies, what roles suit my skills</div>
+        <div class="oc-check">✓</div>
+      </div>
+      <div class="opt-card unsure-card" onclick="showUnsure()">
+        <span class="oc-icon">🤔</span>
+        <div class="oc-label">I'm not sure yet</div>
+        <div class="oc-sub">Help me figure out what I should do</div>
+        <div class="oc-check">✓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Step "Unsure" — shown inline, no redirect ────────────────────────── -->
+  <div class="step" id="step-unsure">
+    <div class="step-label">Let's figure it out</div>
+    <div class="step-title">No problem — that's what we're here for</div>
+    <div class="step-desc">Our AI chatbot can talk you through your options, ask you the right questions, and help you decide what path makes sense for you.</div>
+    <div class="chatbot-card">
+      <div class="cb-icon">🤖</div>
+      <h3>Ask the AI Career Advisor</h3>
+      <p>Tell it where you are — what you studied, what you enjoy, what confuses you — and it'll give you honest, specific advice for the Indian job and education market.</p>
+      <a href="/chatbot/" class="action-btn primary" style="display:inline-flex;width:auto;margin:0 auto;">
+        <span>Start a conversation</span> →
+      </a>
+    </div>
+    <div style="margin-top:1rem;">
+      <button class="btn-back" onclick="goBack(1)">← Try again</button>
+    </div>
+  </div>
+
+  <!-- ── Step 2: Field ─────────────────────────────────────────────────────── -->
+  <div class="step" id="step-2">
+    <div class="step-label" id="s2-label">Step 2 of 4</div>
+    <div class="step-title" id="s2-title">Which field?</div>
+    <div class="step-desc" id="s2-desc">Pick the broad area you're interested in.</div>
+    <div class="option-grid" id="s2-options"></div>
+    <button class="btn-back" onclick="goBack(1)">← Back</button>
+  </div>
+
+  <!-- ── Step 3: Specialisation ────────────────────────────────────────────── -->
+  <div class="step" id="step-3">
+    <div class="step-label">Step 3 of 4</div>
+    <div class="step-title" id="s3-title">Which specialisation?</div>
+    <div class="step-desc">The more specific you are, the better we can tailor results.</div>
+    <div class="option-grid" id="s3-options"></div>
+    <button class="btn-back" onclick="goBack(2)">← Back</button>
+  </div>
+
+  <!-- ── Step 4: Region ────────────────────────────────────────────────────── -->
+  <div class="step" id="step-4">
+    <div class="step-label">Step 4 of 4</div>
+    <div class="step-title">Where are you based?</div>
+    <div class="step-desc">Your region affects college availability, salary benchmarks, and job density.</div>
+    <div class="region-grid" id="s4-regions">
+      {% for r in regions %}
+      <div class="reg-card" onclick="pickRegion('{{ r }}')">{{ r }}</div>
+      {% endfor %}
+    </div>
+    <button class="btn-back" onclick="goBack(3)">← Back</button>
+  </div>
+
+  <!-- ── Step 5: Result ────────────────────────────────────────────────────── -->
+  <div class="step" id="step-5">
+    <div class="step-label">Your path</div>
+    <div class="step-title" id="s5-title">Here's what we found for you</div>
+    <div class="result-card">
+      <div class="breadcrumb-row" id="result-chips" style="margin-bottom:0.75rem;"></div>
+      <p class="result-insight" id="result-insight"></p>
+      <div class="action-grid" id="result-actions"></div>
+    </div>
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+      <button class="btn-back" onclick="goBack(4)">← Change region</button>
+      <button class="btn-back" onclick="startOver()">↺ Start over</button>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const S = { goal:'', goalLabel:'', field:'', fieldLabel:'', spec:'', specLabel:'', region:'' };
+
+// ── Theme ─────────────────────────────────────────────────────────────────────
+function toggleTheme() {
+  const light = document.body.classList.toggle('light-mode');
+  document.getElementById('themeBtn').textContent = light ? '🌙' : '☀️';
+  localStorage.setItem('ajps-theme', light ? 'light' : 'dark');
+}
+(function() {
+  if (localStorage.getItem('ajps-theme') === 'light') {
+    document.body.classList.add('light-mode');
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = '🌙';
+  }
+})();
+
+// ── Field taxonomy ────────────────────────────────────────────────────────────
+const FIELDS = {
+  study: {
+    title: 'What do you want to study?',
+    desc: 'Choose the broad area — we\'ll drill into the specialisation next.',
+    options: [
+      {v:'engineering',      l:'Engineering',        i:'⚙️', s:'JEE, GATE, B.Tech, M.Tech'},
+      {v:'medicine',         l:'Medicine',           i:'🏥', s:'NEET, MBBS, dental, nursing'},
+      {v:'computer_science', l:'Computer Science',   i:'💻', s:'Software, AI, DevOps'},
+      {v:'data_science',     l:'Data Science / AI',  i:'📊', s:'ML, analytics, LLMs'},
+      {v:'law',              l:'Law / LLB',          i:'⚖️', s:'CLAT, NLU, litigation'},
+      {v:'business',         l:'Business / MBA',     i:'💼', s:'CAT, IIM, consulting'},
+      {v:'design',           l:'Design',             i:'🎨', s:'NID, UCEED, UX, fashion'},
+      {v:'arts',             l:'Arts & Humanities',  i:'📝', s:'DU, journalism, media'},
+      {v:'science',          l:'Pure Sciences',      i:'🔬', s:'IISc, IISER, ISRO, pharma'},
+      {v:'education',        l:'Education / B.Ed',   i:'📚', s:'Teaching, EdTech, coaching'},
+    ]
+  },
+  work: {
+    title: 'Which industry are you targeting?',
+    desc: 'We\'ll show you salaries, companies, and what skills to build.',
+    options: [
+      {v:'computer_science', l:'Software / IT',      i:'💻', s:'Dev, DevOps, cloud'},
+      {v:'data_science',     l:'Data Science / AI',  i:'📊', s:'ML, analytics, LLMs'},
+      {v:'engineering',      l:'Core Engineering',   i:'⚙️', s:'EV, aerospace, VLSI'},
+      {v:'medicine',         l:'Healthcare',         i:'🏥', s:'Clinical, healthtech, pharma'},
+      {v:'law',              l:'Legal',              i:'⚖️', s:'Law firms, in-house, legaltech'},
+      {v:'business',         l:'Business / Finance', i:'💼', s:'Consulting, IB, product mgmt'},
+      {v:'design',           l:'Design / Creative',  i:'🎨', s:'UX, brand, motion'},
+      {v:'arts',             l:'Media / Content',    i:'📝', s:'OTT, journalism, writing'},
+      {v:'science',          l:'Research / Science', i:'🔬', s:'ISRO, biotech, pharma R&D'},
+      {v:'education',        l:'Education / EdTech', i:'📚', s:'Teaching, coaching, curriculum'},
+    ]
+  }
+};
+
+const SPECS = {
+  engineering:      [{v:'cse_eng',l:'Computer Science (CSE)',i:'💻'},{v:'ece',l:'Electronics (ECE)',i:'📡'},{v:'mechanical',l:'Mechanical',i:'⚙️'},{v:'civil',l:'Civil',i:'🏗️'},{v:'electrical',l:'Electrical',i:'⚡'},{v:'chemical',l:'Chemical',i:'🧪'},{v:'aerospace',l:'Aerospace',i:'🚀'},{v:'ev',l:'EV / Automotive',i:'🚗'},{v:'semiconductor',l:'Semiconductor / VLSI',i:'🔌'}],
+  medicine:         [{v:'clinical',l:'Clinical / MBBS',i:'👨‍⚕️'},{v:'surgery',l:'Surgery',i:'🔪'},{v:'dentist',l:'Dentistry',i:'🦷'},{v:'pharma_med',l:'Pharma / Drug R&D',i:'💊'},{v:'nursing',l:'Nursing',i:'💉'},{v:'healthtech',l:'HealthTech',i:'📱'},{v:'radiology',l:'Radiology',i:'🩻'},{v:'psychiatry',l:'Psychiatry',i:'🧠'},{v:'ayurveda',l:'Ayurveda / BAMS',i:'🌿'}],
+  computer_science: [{v:'fullstack',l:'Full Stack Dev',i:'🌐'},{v:'backend',l:'Backend Engineering',i:'⚙️'},{v:'devops',l:'DevOps / Cloud',i:'☁️'},{v:'mobile',l:'Mobile Dev',i:'📱'},{v:'security',l:'Cybersecurity',i:'🔒'},{v:'genai',l:'GenAI / LLM',i:'🤖'},{v:'embedded',l:'Embedded Systems',i:'🔌'},{v:'gamedev',l:'Game Dev',i:'🎮'}],
+  data_science:     [{v:'ml_eng',l:'ML Engineer',i:'🤖'},{v:'data_analyst',l:'Data Analyst',i:'📈'},{v:'data_eng',l:'Data Engineer',i:'🏗️'},{v:'llm_nlp',l:'LLM / NLP',i:'💬'},{v:'mlops',l:'MLOps',i:'⚙️'},{v:'bi',l:'BI / Analytics',i:'📊'},{v:'cv_ds',l:'Computer Vision',i:'👁️'}],
+  law:              [{v:'corporate_law',l:'Corporate / M&A',i:'🏢'},{v:'litigation',l:'Litigation',i:'⚖️'},{v:'ipr_law',l:'IPR / Patent',i:'💡'},{v:'tax_law',l:'Tax / GST',i:'📋'},{v:'inhouse',l:'In-house Counsel',i:'🏛️'},{v:'legaltech',l:'LegalTech',i:'💻'},{v:'arbitration',l:'Arbitration',i:'🤝'},{v:'compliance',l:'Compliance',i:'📜'}],
+  business:         [{v:'consulting',l:'Strategy Consulting',i:'🎯'},{v:'investment_banking',l:'Investment Banking',i:'💰'},{v:'product_mgmt',l:'Product Management',i:'🗺️'},{v:'marketing',l:'Marketing / Growth',i:'📣'},{v:'finance_acc',l:'Finance / CA / CFA',i:'📊'},{v:'operations',l:'Operations / SCM',i:'⚡'},{v:'ecommerce_biz',l:'E-commerce / D2C',i:'🛒'},{v:'hr',l:'Human Resources',i:'👥'}],
+  design:           [{v:'ux_design',l:'UX / Product Design',i:'🖥️'},{v:'graphic',l:'Graphic / Visual',i:'🎨'},{v:'fashion',l:'Fashion Design',i:'👗'},{v:'interior',l:'Interior Design',i:'🛋️'},{v:'motion',l:'Motion / Animation',i:'🎬'},{v:'industrial',l:'Industrial Design',i:'🏭'},{v:'game_design',l:'Game Design',i:'🎮'},{v:'ai_design',l:'AI-Assisted Design',i:'🤖'}],
+  arts:             [{v:'journalism',l:'Journalism',i:'📰'},{v:'content_writing',l:'Content / Copywriting',i:'✍️'},{v:'ott_script',l:'OTT / Screenwriting',i:'🎬'},{v:'social_pr',l:'Social Media / PR',i:'📱'},{v:'ux_writing',l:'UX Writing',i:'🖊️'},{v:'publishing',l:'Publishing',i:'📚'}],
+  science:          [{v:'biotech_sci',l:'Biotechnology',i:'🧬'},{v:'pharma_sci',l:'Pharma R&D',i:'💊'},{v:'space_sci',l:'Space Science',i:'🚀'},{v:'material_sci',l:'Materials Science',i:'🔬'},{v:'env_sci',l:'Environmental',i:'🌍'},{v:'chemistry_ind',l:'Industrial Chemistry',i:'🧪'}],
+  education:        [{v:'school_teach',l:'School Teaching',i:'🏫'},{v:'coaching',l:'Coaching / EdTech',i:'🎯'},{v:'university',l:'University / Research',i:'🎓'},{v:'curriculum',l:'Curriculum Design',i:'📋'},{v:'intl_school',l:'International School',i:'🌍'}],
+};
+
+const INSIGHTS = {
+  cse_eng:       "CSE engineers are in highest demand — 1.5M+ jobs annually. Product companies like Razorpay, CRED, Zepto pay ₹10–25L fresher. Big Tech (Google, Microsoft, Amazon) pays ₹20–60L. Master DSA + System Design to unlock top-tier roles.",
+  ece:           "VLSI and embedded systems are booming. India Semiconductor Mission is creating 50,000+ chip design jobs. Qualcomm India pays ₹15–35L fresher. 5G rollout at Jio and Airtel opened hundreds of RF engineering roles.",
+  mechanical:    "EV revolution is transforming mechanical engineering. Tata Motors EV, Ola Electric, Ather Energy are all actively hiring. GATE + PSU route (BHEL, NTPC) gives ₹8–12L with full job security and pension.",
+  civil:         "India's ₹11.1 lakh crore infra budget is your opportunity — metro rail in 25+ cities, Bharatmala highways, smart cities. L&T Construction alone hired 8,000+ civil engineers in 2023–24. BIM (Revit) skills add 30% salary premium.",
+  clinical:      "India needs 1 million more doctors. Government CMO earns ₹80k–₹1.2L/month with pension. Telemedicine (Practo, mfine) pays ₹60–80k/month with full flexibility. Senior Apollo/Fortis consultant earns ₹25–80L.",
+  surgery:       "Surgeons are India's highest-paid medical professionals. Cardiac and neuro surgeons at Apollo/Fortis/Narayana earn ₹1–3Cr/year. Laparoscopic surgery and robotic surgery (Da Vinci) skills are the fastest path to high income.",
+  dentist:       "Dental industry growing at 12% annually. Own practice after MDS earns ₹50L–₹2Cr/year in metro cities. Corporate chains (Clove Dental, Sabka Dentist) are expanding rapidly. Implantology and Invisalign ortho are highest paying sub-specialties.",
+  fullstack:     "Full stack is the most employable tech skill. React + Node + PostgreSQL is the most demanded stack. Freshers at product startups earn ₹10–18L; Big Tech pays ₹20–45L. International freelancing (Toptal) earns $5–15k/month.",
+  genai:         "GenAI Engineer is India's hottest job title in 2025 — created from scratch in 2023. Sarvam AI raised $41M and is aggressively hiring. LangChain + RAG knowledge gets freshers ₹15–30L at funded startups.",
+  ml_eng:        "MLOps engineers who can deploy models to production are severely under-supplied. LLM fine-tuning specialists command ₹20–60L even at junior level. 200,000+ new AI roles were created in India in 2024 alone.",
+  corporate_law: "Corporate/M&A law is India's highest-paying legal career. Top NLU graduates at Cyril Amarchand/AZB earn ₹12–18L starting. India's M&A market exceeded $100B in 2024 — enormous deal flow for the next decade.",
+  inhouse:       "In-house legal is the dream — Google India legal counsel earns ₹30–70L with far better WLB than law firms. India's DPDP Act 2023 created massive demand for data privacy lawyers earning ₹20–50L.",
+  consulting:    "McKinsey/BCG/Bain pay IIM-A/B/C grads ₹28–45L. After 3–5 years, ex-consultants move to PE/VC/startups at ₹60L–₹1.5Cr+. Practice 40–50 cases — Victor Cheng's book is the starting point.",
+  ux_design:     "UX/Product Design grew 45% in 2023–24. CRED pays ₹14–35L and has India's best design culture. Google UX designers earn ₹22–60L. Design system specialists are severely under-supplied at ₹25–50L.",
+  default:       "Great choice. Our tools will show you exactly which colleges or companies match your profile, what skills to build, and realistic salary benchmarks for your region in 2024–25.",
+};
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n).classList.add('active');
+  updateBreadcrumb();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack(toStep) {
+  if (toStep <= 1) { S.field=''; S.spec=''; S.region=''; }
+  else if (toStep <= 2) { S.spec=''; S.region=''; }
+  else if (toStep <= 3) { S.region=''; }
+  showStep(toStep);
+}
+
+function startOver() {
+  Object.keys(S).forEach(k => S[k] = '');
+  document.querySelectorAll('.opt-card,.reg-card').forEach(c => c.classList.remove('selected'));
+  showStep(1);
+}
+
+// ── Step 1 ────────────────────────────────────────────────────────────────────
+function pick1(goal, label, icon) {
+  S.goal = goal; S.goalLabel = label;
+  highlight('step-1', label);
+  setTimeout(() => { buildStep2(goal); showStep(2); }, 200);
+}
+
+function showUnsure() {
+  S.goal = 'unsure'; S.goalLabel = "Not sure yet";
+  showStep('unsure');
+}
+
+// ── Step 2 ────────────────────────────────────────────────────────────────────
+function buildStep2(goal) {
+  const data = FIELDS[goal] || FIELDS.study;
+  document.getElementById('s2-title').textContent = data.title;
+  document.getElementById('s2-desc').textContent  = data.desc;
+  const container = document.getElementById('s2-options');
+  container.innerHTML = data.options.map(o =>
+    `<div class="opt-card" onclick="pick2('${o.v}','${o.l}','${o.i}')">
+       <span class="oc-icon" style="font-size:16px">${o.i}</span>
+       <div class="oc-label">${o.l}</div>
+       <div class="oc-sub">${o.s}</div>
+       <div class="oc-check">✓</div>
+     </div>`
+  ).join('');
+}
+
+function pick2(val, label) {
+  S.field = val; S.fieldLabel = label;
+  highlight('step-2', label);
+  const specs = SPECS[val];
+  if (specs && specs.length) {
+    setTimeout(() => { buildStep3(val, label); showStep(3); }, 200);
+  } else {
+    S.spec = val; S.specLabel = label;
+    setTimeout(() => showStep(4), 200);
+  }
+}
+
+// ── Step 3 ────────────────────────────────────────────────────────────────────
+function buildStep3(field, fieldLabel) {
+  document.getElementById('s3-title').textContent = 'Which ' + fieldLabel.toLowerCase() + ' path?';
+  const specs = SPECS[field] || [];
+  document.getElementById('s3-options').innerHTML = specs.map(o =>
+    `<div class="opt-card" onclick="pick3('${o.v}','${o.l}')">
+       <span class="oc-icon" style="font-size:16px">${o.i}</span>
+       <div class="oc-label">${o.l}</div>
+       <div class="oc-check">✓</div>
+     </div>`
+  ).join('');
+}
+
+function pick3(val, label) {
+  S.spec = val; S.specLabel = label;
+  highlight('step-3', label);
+  setTimeout(() => showStep(4), 200);
+}
+
+// ── Step 4 ────────────────────────────────────────────────────────────────────
+function pickRegion(region) {
+  S.region = region;
+  document.querySelectorAll('.reg-card').forEach(c =>
+    c.classList.toggle('selected', c.textContent.trim() === region)
+  );
+  setTimeout(() => { buildResult(); showStep(5); }, 200);
+}
+
+// ── Step 5 ────────────────────────────────────────────────────────────────────
+function buildResult() {
+  const specKey = S.spec || S.field;
+  const insight = INSIGHTS[specKey] || INSIGHTS.default;
+  const field   = S.field;
+  const isStudy = S.goal === 'study';
+  const displayName = S.specLabel || S.fieldLabel;
+
+  document.getElementById('s5-title').textContent = 'Here\'s your ' + displayName + ' path';
+  document.getElementById('result-insight').textContent = insight;
+
+  // Chips
+  const chips = [S.goalLabel, S.fieldLabel,
+    S.specLabel && S.specLabel !== S.fieldLabel ? S.specLabel : null,
+    '📍 ' + S.region
+  ].filter(Boolean);
+  document.getElementById('result-chips').innerHTML = chips.map((c,i) =>
+    `<span class="bc-chip">${c}</span>${i < chips.length-1 ? '<span class="bc-arrow">→</span>' : ''}`
+  ).join('');
+
+  // Actions
+  const prefField  = encodeURIComponent(S.spec || field);
+  const prefRegion = encodeURIComponent(S.region);
+  let actions = '';
+  if (isStudy) {
+    actions += `<a href="/predictions/?prefill_course=${prefField}&prefill_region=${prefRegion}" class="action-btn primary">
+      🎓 Predict admission chances
+    </a>`;
+  }
+  actions += `<a href="/jobs/?prefill_field=${prefField}&prefill_region=${prefRegion}" class="action-btn primary">
+    💼 See job market for ${displayName}
+  </a>
+  <a href="/chatbot/" class="action-btn secondary">🤖 Ask AI about this path</a>
+  <a href="/news/" class="action-btn secondary">📰 Latest news</a>`;
+  document.getElementById('result-actions').innerHTML = actions;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function highlight(stepId, label) {
+  document.querySelectorAll('#' + stepId + ' .opt-card').forEach(c => {
+    c.classList.toggle('selected', c.querySelector('.oc-label')?.textContent === label);
+  });
+}
+
+function updateBreadcrumb() {
+  const parts = [S.goalLabel, S.fieldLabel,
+    S.specLabel && S.specLabel !== S.fieldLabel ? S.specLabel : null,
+    S.region ? '📍 ' + S.region : null
+  ].filter(Boolean);
+  document.getElementById('breadcrumb').innerHTML = parts.length
+    ? parts.map((p,i) =>
+        `<span class="bc-chip">${p}</span>${i < parts.length-1 ? '<span class="bc-arrow">→</span>' : ''}`
+      ).join('')
+    : '';
+}
+</script>
+{% endblock %}

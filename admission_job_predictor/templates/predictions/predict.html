@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Predict Admission — AJPS{% endblock %}
+{% block page_title %}Admission Predictor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+
+    <!-- Header -->
+    <div class="mb-4">
+      <h2 class="fw-700 mb-1" style="font-size:1.5rem;">
+        <span style="background:linear-gradient(90deg,#6366f1,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Admission Chance Predictor</span>
+      </h2>
+      <p style="color:var(--text-muted);font-size:0.88rem;">
+        Enter your details below. Our ML model + Mistral AI will estimate your admission probability and generate personalised insights.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="post" id="predictForm">
+          {% csrf_token %}
+
+          <!-- Region -->
+          <div class="mb-4">
+            <label class="form-label" for="region">
+              <i class="bi bi-geo-alt me-1" style="color:#6366f1"></i>Region / State
+            </label>
+            <select name="region" id="region" class="form-select" required>
+              <option value="" disabled selected>— Select your region —</option>
+              {% for r in regions %}
+              <option value="{{ r }}" {% if request.user.region == r %}selected{% endif %}>{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Course -->
+          <div class="mb-4">
+            <label class="form-label" for="course">
+              <i class="bi bi-book me-1" style="color:#22d3ee"></i>Course / Field of Study
+            </label>
+            <select name="course" id="course" class="form-select" required>
+              <option value="" disabled selected>— Select your course —</option>
+              {% for value, label in courses %}
+              <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- GPA / Score -->
+          <div class="mb-4">
+            <label class="form-label" for="gpa">
+              <i class="bi bi-award me-1" style="color:#10b981"></i>Entrance Score / GPA
+              <span style="color:var(--text-muted);font-size:0.78rem;">(0 – 100)</span>
+            </label>
+            <div class="d-flex align-items-center gap-3">
+              <input type="range" id="gpaSlider" min="0" max="100" step="0.5" value="70"
+                     class="form-range flex-grow-1" style="accent-color:#6366f1"
+                     oninput="document.getElementById('gpa').value=this.value; updateMeter(this.value)" />
+              <input type="number" name="gpa" id="gpa" class="form-control text-center fw-600"
+                     style="width:90px;font-size:1.1rem;" min="0" max="100" step="0.1" value="70" required
+                     oninput="document.getElementById('gpaSlider').value=this.value; updateMeter(this.value)" />
+            </div>
+            <!-- Score meter -->
+            <div class="mt-2 d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1" style="height:6px;background:var(--surface-3);border-radius:99px;">
+                <div id="scoreMeter" class="progress-bar" role="progressbar"
+                     style="width:70%;background:linear-gradient(90deg,#6366f1,#22d3ee);border-radius:99px;transition:width 0.3s"></div>
+              </div>
+              <small id="scoreLabel" style="color:var(--text-muted);width:50px;text-align:right;font-size:0.78rem;">Good</small>
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn btn-primary w-100 py-3" id="submitBtn" style="font-size:1rem;border-radius:12px;">
+            <span id="btnText"><i class="bi bi-cpu me-2"></i>Predict My Chances</span>
+            <span id="btnLoading" class="d-none">
+              <span class="spinner-border spinner-border-sm me-2"></span>Analysing with AI…
+            </span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="card mt-4 p-4">
+      <h6 style="color:var(--text-muted);font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:1rem;">How It Works</h6>
+      <div class="d-flex flex-column gap-3">
+        <div class="d-flex gap-3 align-items-start">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(99,102,241,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-database" style="color:#6366f1"></i></div>
+          <div><div style="font-size:0.85rem;font-weight:600;">Historical Data Analysis</div><div style="color:var(--text-muted);font-size:0.78rem;">We analyse thousands of real admission records from your region and course.</div></div>
+        </div>
+        <div class="d-flex gap-3 align-items-start">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(34,211,238,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-cpu" style="color:#22d3ee"></i></div>
+          <div><div style="font-size:0.85rem;font-weight:600;">RandomForest ML Model</div><div style="color:var(--text-muted);font-size:0.78rem;">Our trained model calculates admission probability based on your inputs.</div></div>
+        </div>
+        <div class="d-flex gap-3 align-items-start">
+          <div style="width:32px;height:32px;border-radius:8px;background:rgba(245,158,11,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="bi bi-stars" style="color:#f59e0b"></i></div>
+          <div><div style="font-size:0.85rem;font-weight:600;">Mistral AI Insights</div><div style="color:var(--text-muted);font-size:0.78rem;">Personalised advice generated by Mistral AI based on your specific situation.</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateMeter(val) {
+  val = parseFloat(val);
+  document.getElementById('scoreMeter').style.width = val + '%';
+  const label = document.getElementById('scoreLabel');
+  if (val >= 80) { label.textContent = 'Excellent'; label.style.color = '#10b981'; }
+  else if (val >= 65) { label.textContent = 'Good'; label.style.color = '#6366f1'; }
+  else if (val >= 45) { label.textContent = 'Average'; label.style.color = '#f59e0b'; }
+  else { label.textContent = 'Low'; label.style.color = '#f43f5e'; }
+}
+
+document.getElementById('predictForm').addEventListener('submit', function() {
+  document.getElementById('btnText').classList.add('d-none');
+  document.getElementById('btnLoading').classList.remove('d-none');
+  document.getElementById('submitBtn').disabled = true;
+});
+
+updateMeter(70);
+</script>
+{% endblock %}

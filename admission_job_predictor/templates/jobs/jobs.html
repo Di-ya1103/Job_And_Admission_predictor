@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+{% block title %}Job Forecast — AJPS{% endblock %}
+{% block page_title %}Job Market Forecaster{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+
+    <div class="mb-4">
+      <h2 class="fw-700 mb-1" style="font-size:1.5rem;">
+        <span style="background:linear-gradient(90deg,#22d3ee,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+          Job Market Forecast
+        </span>
+      </h2>
+      <p style="color:var(--text-muted);font-size:0.88rem;">
+        Get salary ranges, top companies, and AI-powered career insights for your exact specialisation.
+      </p>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert mb-3" style="background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);color:#fca5a5;font-size:0.85rem;border-radius:10px;">
+      {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="card">
+      <div class="card-body p-4">
+        <form method="POST" action="{% url 'jobs' %}">
+          {% csrf_token %}
+
+          <!-- Step 1: Region -->
+          <div class="mb-4">
+            <label class="form-label" for="id_region">
+              <i class="bi bi-geo-alt me-1" style="color:#22d3ee"></i>Region / State
+            </label>
+            <select name="region" id="id_region" class="form-select" required>
+              <option value="" disabled {% if not prefill_region %}selected{% endif %}>— Select your region —</option>
+              {% for r in regions %}
+              <option value="{{ r }}" {% if prefill_region == r %}selected{% endif %}>{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Step 2: Broad field -->
+          <div class="mb-3">
+            <label class="form-label" for="id_field">
+              <i class="bi bi-briefcase me-1" style="color:#10b981"></i>Field / Industry
+            </label>
+            <select name="field" id="id_field" class="form-select" required onchange="loadSubfields(this.value)">
+              <option value="" disabled {% if not prefill_field %}selected{% endif %}>— Select your field —</option>
+              {% for value, label in courses %}
+              <option value="{{ value }}" {% if prefill_field == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Step 3: Sub-field (shown dynamically) -->
+          <div class="mb-4" id="subfield-container" style="display:none;">
+            <label class="form-label" for="id_subfield">
+              <i class="bi bi-diagram-3 me-1" style="color:#a855f7"></i>
+              <span id="subfield-label">Specialisation</span>
+            </label>
+            <div class="row g-2" id="subfield-options"></div>
+            <input type="hidden" name="subfield" id="subfield-hidden" value="">
+            <input type="hidden" name="subfield_label" id="subfield-label-hidden" value="">
+          </div>
+
+          <!-- Step 4: Experience -->
+          <div class="mb-4">
+            <label class="form-label">
+              <i class="bi bi-ladder me-1" style="color:#6366f1"></i>Experience Level
+            </label>
+            <div class="row g-2">
+              {% for value, label in experience_levels %}
+              <div class="col-4">
+                <div class="exp-card" id="exp-card-{{ value }}" onclick="selectExp('{{ value }}')"
+                  style="background:var(--surface-2);border:2px solid {% if value == 'entry' %}#6366f1{% else %}var(--border){% endif %};
+                         border-radius:10px;padding:0.75rem;cursor:pointer;transition:all 0.2s;text-align:center;">
+                  <input type="radio" name="experience" id="exp-{{ value }}" value="{{ value }}"
+                    style="display:none;" {% if value == 'entry' %}checked{% endif %} />
+                  <div style="font-size:0.85rem;font-weight:600;color:#e2e4f0;">{{ value|title }}</div>
+                  <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.15rem;">{{ label }}</div>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <button type="submit" class="btn w-100 py-3" id="submitBtn"
+            style="background:linear-gradient(90deg,#22d3ee,#10b981);border:none;
+                   color:#0d0f1a;font-weight:700;font-size:1rem;border-radius:12px;">
+            <i class="bi bi-search me-2"></i>Forecast My Job Market
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Sub-field data per broad field
+const SUBFIELDS = {
+  engineering: {
+    label: "Which engineering branch?",
+    options: [
+      {v:"cse_eng",    l:"Computer Science (CSE)", i:"💻"},
+      {v:"ece",        l:"Electronics & Comm",     i:"📡"},
+      {v:"mechanical", l:"Mechanical Engineering", i:"⚙️"},
+      {v:"civil",      l:"Civil Engineering",      i:"🏗️"},
+      {v:"electrical", l:"Electrical Engineering", i:"⚡"},
+      {v:"chemical",   l:"Chemical Engineering",   i:"🧪"},
+      {v:"aerospace",  l:"Aerospace Engineering",  i:"🚀"},
+      {v:"ev",         l:"EV / Automotive",        i:"🚗"},
+      {v:"semiconductor",l:"Semiconductor / VLSI", i:"🔌"},
+    ]
+  },
+  medicine: {
+    label: "Which medical specialty?",
+    options: [
+      {v:"clinical",   l:"Clinical / MBBS",        i:"👨‍⚕️"},
+      {v:"surgery",    l:"Surgery (MS/MCh)",        i:"🔪"},
+      {v:"dentist",    l:"Dentistry",               i:"🦷"},
+      {v:"pharma_med", l:"Pharma / Drug R&D",       i:"💊"},
+      {v:"nursing",    l:"Nursing / Allied Health", i:"💉"},
+      {v:"healthtech", l:"HealthTech / Telemedicine",i:"📱"},
+      {v:"radiology",  l:"Radiology",               i:"🩻"},
+      {v:"psychiatry", l:"Psychiatry",              i:"🧠"},
+      {v:"ayurveda",   l:"Ayurveda / BAMS",         i:"🌿"},
+    ]
+  },
+  design: {
+    label: "Which design specialisation?",
+    options: [
+      {v:"ux_design",  l:"UX / Product Design",    i:"🖥️"},
+      {v:"graphic",    l:"Graphic / Visual Design", i:"🎨"},
+      {v:"fashion",    l:"Fashion Design",          i:"👗"},
+      {v:"interior",   l:"Interior Design",         i:"🛋️"},
+      {v:"motion",     l:"Motion / Animation",      i:"🎬"},
+      {v:"industrial", l:"Industrial / Product",    i:"🏭"},
+      {v:"game_design",l:"Game Design",             i:"🎮"},
+      {v:"ai_design",  l:"AI-Assisted Design",      i:"🤖"},
+    ]
+  },
+  law: {
+    label: "Which legal practice area?",
+    options: [
+      {v:"corporate_law",l:"Corporate / M&A",      i:"🏢"},
+      {v:"litigation",  l:"Litigation / Criminal",  i:"⚖️"},
+      {v:"ipr_law",     l:"IPR / Patent Law",       i:"💡"},
+      {v:"tax_law",     l:"Tax Law / GST",          i:"📋"},
+      {v:"inhouse",     l:"In-house Counsel",       i:"🏛️"},
+      {v:"legaltech",   l:"LegalTech",              i:"💻"},
+      {v:"arbitration", l:"Arbitration / Dispute",  i:"🤝"},
+      {v:"compliance",  l:"Compliance / Regulatory",i:"📜"},
+    ]
+  },
+  business: {
+    label: "Which business role?",
+    options: [
+      {v:"consulting",  l:"Strategy Consulting",    i:"🎯"},
+      {v:"investment_banking",l:"Investment Banking",i:"💰"},
+      {v:"product_mgmt",l:"Product Management",    i:"🗺️"},
+      {v:"marketing",   l:"Marketing / Growth",     i:"📣"},
+      {v:"finance_acc", l:"Finance / CA / CFA",     i:"📊"},
+      {v:"operations",  l:"Operations / SCM",       i:"⚡"},
+      {v:"ecommerce_biz",l:"E-commerce / D2C",      i:"🛒"},
+      {v:"hr",          l:"Human Resources",        i:"👥"},
+    ]
+  },
+  data_science: {
+    label: "Which data science role?",
+    options: [
+      {v:"ml_eng",      l:"ML Engineer",            i:"🤖"},
+      {v:"data_analyst",l:"Data Analyst",           i:"📈"},
+      {v:"data_eng",    l:"Data Engineer",          i:"🏗️"},
+      {v:"llm_nlp",     l:"LLM / NLP Specialist",  i:"💬"},
+      {v:"mlops",       l:"MLOps Engineer",         i:"⚙️"},
+      {v:"bi",          l:"BI / Analytics",         i:"📊"},
+      {v:"cv_ds",       l:"Computer Vision",        i:"👁️"},
+    ]
+  },
+  computer_science: {
+    label: "Which software role?",
+    options: [
+      {v:"fullstack",   l:"Full Stack Dev",         i:"🌐"},
+      {v:"backend",     l:"Backend Engineering",    i:"⚙️"},
+      {v:"devops",      l:"DevOps / Cloud",         i:"☁️"},
+      {v:"mobile",      l:"Mobile Development",     i:"📱"},
+      {v:"security",    l:"Cybersecurity",          i:"🔒"},
+      {v:"genai",       l:"GenAI / LLM",            i:"🤖"},
+      {v:"embedded",    l:"Embedded Systems",       i:"🔌"},
+      {v:"gamedev",     l:"Game Development",       i:"🎮"},
+    ]
+  },
+  science: {
+    label: "Which science field?",
+    options: [
+      {v:"biotech_sci", l:"Biotechnology",          i:"🧬"},
+      {v:"pharma_sci",  l:"Pharmaceutical R&D",     i:"💊"},
+      {v:"space_sci",   l:"Space / Aerospace",      i:"🚀"},
+      {v:"material_sci",l:"Materials Science",      i:"🔬"},
+      {v:"env_sci",     l:"Environmental / Climate",i:"🌍"},
+      {v:"chemistry_ind",l:"Industrial Chemistry",  i:"🧪"},
+    ]
+  },
+  arts: {
+    label: "Which creative field?",
+    options: [
+      {v:"journalism",  l:"Journalism / Media",     i:"📰"},
+      {v:"content_writing",l:"Content / Copywriting",i:"✍️"},
+      {v:"ott_script",  l:"OTT / Screenwriting",   i:"🎬"},
+      {v:"social_pr",   l:"Social Media / PR",      i:"📱"},
+      {v:"ux_writing",  l:"UX Writing",             i:"🖊️"},
+      {v:"publishing",  l:"Publishing / Editorial", i:"📚"},
+    ]
+  },
+  education: {
+    label: "Which education role?",
+    options: [
+      {v:"school_teach",l:"School Teaching",        i:"🏫"},
+      {v:"coaching",    l:"Coaching / EdTech",      i:"🎯"},
+      {v:"university",  l:"University / Research",  i:"🎓"},
+      {v:"curriculum",  l:"Curriculum Design",      i:"📋"},
+      {v:"intl_school", l:"International School",   i:"🌍"},
+    ]
+  },
+};
+
+let selectedSubfield = '';
+
+function loadSubfields(field) {
+  const data = SUBFIELDS[field];
+  const container = document.getElementById('subfield-container');
+  if (!data || !data.options.length) {
+    container.style.display = 'none';
+    selectedSubfield = '';
+    return;
+  }
+
+  document.getElementById('subfield-label').textContent = data.label;
+  const optContainer = document.getElementById('subfield-options');
+  optContainer.innerHTML = '';
+  data.options.forEach(opt => {
+    optContainer.innerHTML += `
+      <div class="col-6 col-md-4">
+        <div class="subfield-card" id="sf-${opt.v}" onclick="selectSubfield('${opt.v}','${opt.l}')"
+          style="background:var(--surface-2);border:2px solid var(--border);border-radius:10px;
+                 padding:0.65rem 0.75rem;cursor:pointer;transition:all 0.15s;
+                 display:flex;align-items:center;gap:0.6rem;">
+          <span style="font-size:1.2rem;flex-shrink:0;">${opt.i}</span>
+          <div>
+            <div style="font-size:0.78rem;font-weight:600;color:#e2e4f0;line-height:1.3;">${opt.l}</div>
+          </div>
+        </div>
+      </div>`;
+  });
+  container.style.display = 'block';
+  // Reset selection
+  selectedSubfield = '';
+  document.getElementById('subfield-hidden').value = '';
+  document.getElementById('subfield-label-hidden').value = '';
+}
+
+function selectSubfield(value, label) {
+  selectedSubfield = value;
+  document.getElementById('subfield-hidden').value = value;
+  document.getElementById('subfield-label-hidden').value = label;
+  // Highlight selected
+  document.querySelectorAll('.subfield-card').forEach(c =>
+    c.style.borderColor = 'var(--border)'
+  );
+  const card = document.getElementById('sf-' + value);
+  if (card) card.style.borderColor = '#6366f1';
+}
+
+function selectExp(val) {
+  document.querySelectorAll('.exp-card').forEach(c =>
+    c.style.borderColor = 'var(--border)'
+  );
+  const card = document.getElementById('exp-card-' + val);
+  if (card) card.style.borderColor = '#6366f1';
+  document.getElementById('exp-' + val).checked = true;
+}
+
+// Prefill from explore page
+{% if prefill_field %}
+document.addEventListener('DOMContentLoaded', function() {
+  loadSubfields('{{ prefill_field }}');
+});
+{% endif %}
+</script>
+{% endblock %}

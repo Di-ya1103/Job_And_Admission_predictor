@@ -1,0 +1,43 @@
+<div class="card h-100 p-3" style="border-color:{{ border }};background:var(--surface-1);transition:border-color 0.2s;"
+     onmouseenter="this.style.borderColor='{{ color }}'" onmouseleave="this.style.borderColor='{{ border }}'">
+  <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+    <div>
+      <div class="fw-600" style="font-size:0.9rem;color:#e2e4f0;">{{ college.name }}</div>
+      <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.15rem;">
+        📍 {{ college.location }}
+      </div>
+    </div>
+    <span class="badge" style="background:rgba(99,102,241,0.12);color:#818cf8;border:1px solid rgba(99,102,241,0.2);
+                               font-size:0.68rem;white-space:nowrap;flex-shrink:0;">
+      {{ college.type }}
+    </span>
+  </div>
+
+  <div class="row g-2 mb-2" style="font-size:0.78rem;">
+    <div class="col-6">
+      <span style="color:var(--text-muted);">Min Score:</span>
+      <span class="fw-600" style="color:{{ color }};">{{ college.min_score }}+</span>
+    </div>
+    <div class="col-6">
+      <span style="color:var(--text-muted);">Avg Package:</span>
+      <span class="fw-600" style="color:#10b981;">₹{{ college.avg_package }}L/yr</span>
+    </div>
+    <div class="col-6">
+      <span style="color:var(--text-muted);">Annual Fee:</span>
+      <span class="fw-600">₹{{ college.fee_lpa }}L</span>
+    </div>
+    <div class="col-6">
+      <span style="color:var(--text-muted);">Ranking:</span>
+      <span class="fw-600">{{ college.ranking }}</span>
+    </div>
+  </div>
+
+  <div style="font-size:0.77rem;color:#a5b4c8;margin-bottom:0.5rem;">
+    <strong style="color:var(--text-muted);">Speciality: </strong>{{ college.speciality }}
+  </div>
+
+  <div style="background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.15);border-radius:7px;padding:0.5rem 0.65rem;">
+    <div style="font-size:0.7rem;color:#818cf8;font-weight:600;margin-bottom:0.15rem;">💡 Note</div>
+    <div style="font-size:0.76rem;color:#a5b4c8;">{{ college.note }}</div>
+  </div>
+</div>
